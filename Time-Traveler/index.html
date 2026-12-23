@@ -1,0 +1,260 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>TIME TRAVELER - Penjelajah Sejarah Indonesia</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link
+    href="https://fonts.googleapis.com/css2?family=Nunito:wght@600;700;800;900&family=Poppins:wght@600;700;800;900&display=swap"
+    rel="stylesheet"
+  />
+  <link rel="stylesheet" href="style.css" />
+</head>
+<body>
+  <!-- Latar Bintang & Efek Warp -->
+  <div id="starfield" aria-hidden="true"></div>
+  <div id="warp-overlay" aria-hidden="true"></div>
+
+  <main class="app-shell">
+    <!-- ==================== HALAMAN START ==================== -->
+    <section id="screen-start" class="screen active" aria-label="Halaman Utama">
+      <div class="top-utility">
+        <span class="pill-tag">SMP / SMK • Sejarah Indonesia</span>
+        <button id="btn-sound-start" class="icon-btn" type="button" title="Suara" aria-label="Aktifkan atau matikan suara">
+          🔊
+        </button>
+      </div>
+
+      <header class="hero">
+        <div class="hero-portal-icon" aria-hidden="true">🌀</div>
+        <h1 class="game-title">TIME <span>TRAVELER</span></h1>
+        <p class="game-subtitle">Penjelajah Sejarah Indonesia</p>
+        <p class="hero-desc">
+          Masuk ke portal tahun yang tepat sebelum waktu habis! Setiap 5 jawaban benar, portal melaju makin cepat dan pilihan tahun makin menjebak.
+        </p>
+      </header>
+
+      <div class="panel start-panel">
+        <label class="input-label" for="player-name">Nama Penjelajah</label>
+        <input
+          id="player-name"
+          type="text"
+          maxlength="18"
+          placeholder="Masukkan namamu (mis. Dika)"
+          autocomplete="nickname"
+        />
+
+        <p class="input-label mt-16">Pilih Era Perjalanan Waktu</p>
+        <div class="era-grid" role="radiogroup" aria-label="Pilih era sejarah">
+          <button type="button" class="era-card selected" data-era="kemerdekaan">
+            <span class="era-emoji" aria-hidden="true">🇮🇩</span>
+            <strong>Era Kemerdekaan</strong>
+            <small>1945 – 1949</small>
+          </button>
+          <button type="button" class="era-card" data-era="ordelamabaru">
+            <span class="era-emoji" aria-hidden="true">🏛️</span>
+            <strong>Orde Lama &amp; Baru</strong>
+            <small>1950 – 1998</small>
+          </button>
+          <button type="button" class="era-card" data-era="reformasi">
+            <span class="era-emoji" aria-hidden="true">🕊️</span>
+            <strong>Era Reformasi</strong>
+            <small>1998 – Sekarang</small>
+          </button>
+          <button type="button" class="era-card" data-era="campuran">
+            <span class="era-emoji" aria-hidden="true">🚀</span>
+            <strong>Campuran Semua Era</strong>
+            <small>1908 – Sekarang (48 soal)</small>
+          </button>
+        </div>
+
+        <button id="btn-start" class="btn-primary mt-16" type="button">
+          ⚡ MULAI PETUALANGAN
+        </button>
+
+        <div class="control-hints" aria-label="Petunjuk kontrol">
+          <span>💻 Laptop: <b>← / →</b> geser, <b>Enter</b> masuk, atau tekan <b>1 2 3</b></span>
+          <span>📱 HP: ketuk langsung portal tahun</span>
+        </div>
+      </div>
+
+      <!-- Leaderboard Top 5 -->
+      <section class="panel leaderboard-panel" aria-label="Papan Skor Terbaik">
+        <div class="lb-header">
+          <h2>🏆 Top 5 Penjelajah Terbaik</h2>
+          <button id="btn-clear-lb" class="text-btn" type="button" title="Hapus skor tersimpan">Reset</button>
+        </div>
+        <ol id="leaderboard-list" class="lb-list"></ol>
+      </section>
+    </section>
+
+    <!-- ==================== HALAMAN GAMEPLAY ==================== -->
+    <section id="screen-game" class="screen" aria-label="Arena Permainan">
+      <!-- HUD Atas -->
+      <header class="hud">
+        <div class="hud-left">
+          <button id="btn-exit-game" class="icon-btn small" type="button" title="Kembali ke Menu" aria-label="Kembali ke Menu">
+            ↩
+          </button>
+          <div class="hud-stat">
+            <span class="hud-label">SKOR</span>
+            <strong id="hud-score" class="gold-text">0</strong>
+          </div>
+          <div class="hud-stat">
+            <span class="hud-label">LEVEL</span>
+            <strong id="hud-level" class="cyan-text">1</strong>
+          </div>
+        </div>
+
+        <div class="hud-center">
+          <div id="hud-lives" class="lives" aria-label="Sisa nyawa">❤️❤️❤️</div>
+          <div class="hud-meta">
+            <span id="hud-progress-text">Benar: 0</span>
+            <span>•</span>
+            <span id="hud-speed">1.0x</span>
+            <span id="hud-round-badge" class="round-badge hidden">Putaran 2</span>
+          </div>
+        </div>
+
+        <div class="hud-right">
+          <button id="btn-sound-game" class="icon-btn small" type="button" title="Suara" aria-label="Aktifkan atau matikan suara">
+            🔊
+          </button>
+        </div>
+      </header>
+
+      <!-- Timer Bar -->
+      <div class="timer-wrap" aria-live="off">
+        <div class="timer-track">
+          <div id="timer-bar" class="timer-fill"></div>
+        </div>
+        <span id="timer-text" class="timer-text">10.0s</span>
+      </div>
+
+      <!-- Kartu Peristiwa Utama -->
+      <article class="event-card" aria-live="polite">
+        <div class="event-card-top">
+          <span id="event-era-badge" class="era-badge">Era Kemerdekaan</span>
+          <span id="event-difficulty" class="diff-badge">Dasar</span>
+        </div>
+        <div class="event-body">
+          <div id="event-emoji" class="event-emoji" aria-hidden="true">🇮🇩</div>
+          <h2 id="event-title" class="event-title">Proklamasi Kemerdekaan Indonesia</h2>
+        </div>
+        <p class="event-prompt">Tahun berapakah peristiwa ini terjadi?</p>
+      </article>
+
+      <!-- Terowongan Mesin Waktu + 3 Portal Tahun -->
+      <div id="tunnel-viewport" class="tunnel-viewport">
+        <div class="tunnel-grid" aria-hidden="true"></div>
+        <div id="portal-track" class="portal-track" role="group" aria-label="Pilihan tiga portal tahun">
+          <button type="button" class="portal-btn" data-lane="0">
+            <span class="portal-ring" aria-hidden="true"></span>
+            <span class="portal-key">1</span>
+            <span class="portal-year">1945</span>
+          </button>
+          <button type="button" class="portal-btn" data-lane="1">
+            <span class="portal-ring" aria-hidden="true"></span>
+            <span class="portal-key">2</span>
+            <span class="portal-year">1949</span>
+          </button>
+          <button type="button" class="portal-btn" data-lane="2">
+            <span class="portal-ring" aria-hidden="true"></span>
+            <span class="portal-key">3</span>
+            <span class="portal-year">1965</span>
+          </button>
+        </div>
+
+        <!-- Karakter Penjelajah Waktu -->
+        <div class="runner-lane" aria-hidden="true">
+          <div id="runner-avatar" class="runner-avatar lane-1">
+            <span class="runner-body">🧑‍🚀</span>
+            <span class="runner-glow"></span>
+          </div>
+        </div>
+      </div>
+
+      <!-- Tombol Kontrol Layar HP / Bantu Kemudi -->
+      <div class="steer-controls" aria-label="Kontrol gerak penjelajah">
+        <button id="btn-steer-left" class="steer-btn" type="button" aria-label="Geser kiri">◀ Kiri</button>
+        <button id="btn-enter-portal" class="steer-btn enter" type="button">MASUK PORTAL</button>
+        <button id="btn-steer-right" class="steer-btn" type="button" aria-label="Geser kanan">Kanan ▶</button>
+      </div>
+
+      <!-- Garis Waktu Visual di Bawah Layar -->
+      <footer class="timeline-box" aria-label="Garis waktu perjalanan">
+        <div class="timeline-labels">
+          <span id="timeline-start-year">1945</span>
+          <span id="timeline-current-year" class="gold-text">Siap melompat...</span>
+          <span id="timeline-end-year">1949</span>
+        </div>
+        <div class="timeline-track">
+          <div id="timeline-fill" class="timeline-fill"></div>
+          <div id="timeline-dots" class="timeline-dots"></div>
+          <div id="timeline-runner" class="timeline-runner" aria-hidden="true"></div>
+        </div>
+      </footer>
+    </section>
+
+    <!-- ==================== HALAMAN GAME OVER ==================== -->
+    <section id="screen-gameover" class="screen" aria-label="Hasil Permainan">
+      <div class="panel gameover-panel">
+        <div class="go-icon" aria-hidden="true">⏳</div>
+        <h2 id="go-title" class="go-title">Perjalanan Selesai!</h2>
+        <div id="go-highscore-badge" class="highscore-badge hidden">
+          🏆 Rekor Baru! Masuk Top 5 Leaderboard!
+        </div>
+
+        <div class="stats-grid">
+          <div class="stat-box">
+            <span class="stat-label">Skor Akhir</span>
+            <strong id="go-score" class="gold-text">0</strong>
+          </div>
+          <div class="stat-box">
+            <span class="stat-label">Benar</span>
+            <strong id="go-correct" class="cyan-text">0</strong>
+          </div>
+          <div class="stat-box">
+            <span class="stat-label">Akurasi</span>
+            <strong id="go-accuracy">0%</strong>
+          </div>
+          <div class="stat-box">
+            <span class="stat-label">Level</span>
+            <strong id="go-level">1</strong>
+          </div>
+        </div>
+
+        <div class="wrong-section">
+          <h3>📚 Catatan Evaluasi (Maks. 5 Peristiwa Salah)</h3>
+          <div id="go-wrong-list" class="wrong-list"></div>
+        </div>
+
+        <div class="go-actions">
+          <button id="btn-play-again" class="btn-primary" type="button">🔄 Main Lagi</button>
+          <button id="btn-back-menu" class="btn-secondary" type="button">🏠 Pilih Era Lain</button>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <!-- ==================== POPUP FAKTA SEJARAH (4 DETIK) ==================== -->
+  <div id="fact-overlay" class="fact-overlay hidden" role="dialog" aria-modal="true" aria-labelledby="fact-year">
+    <div id="fact-card" class="fact-card">
+      <div id="fact-badge" class="fact-badge">✓ BENAR! +100 Poin</div>
+      <div id="fact-year" class="fact-year">1945</div>
+      <p id="fact-date" class="fact-date">17 Agustus 1945</p>
+      <p id="fact-text" class="fact-text">
+        Soekarno dan Mohammad Hatta memproklamasikan kemerdekaan Indonesia di Jakarta.
+      </p>
+      <div class="fact-timer-track">
+        <div id="fact-bar" class="fact-timer-bar"></div>
+      </div>
+      <button id="btn-next-fact" class="text-btn next-fact-btn" type="button">Lanjut sekarang ▸</button>
+    </div>
+  </div>
+
+  <script src="game.js"></script>
+</body>
+</html>

@@ -1,0 +1,296 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>MATH RUNNER - Petualangan Angka</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link
+    href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600;700&family=Nunito:wght@400;600;700;800;900&display=swap"
+    rel="stylesheet"
+  />
+  <link rel="stylesheet" href="style.css" />
+</head>
+<body>
+  <div class="app-shell">
+
+    <!-- ==================== HALAMAN START ==================== -->
+    <section id="start-screen" class="screen active" aria-label="Halaman Utama">
+      <div class="start-card">
+        <div class="top-utility">
+          <span class="edu-pill">SMP / SMK Edition</span>
+          <button id="sound-toggle-start" class="icon-btn" type="button" aria-label="Suara Aktif" title="Aktif/Nonaktif Suara">
+            <span class="sound-icon">🔊</span>
+          </button>
+        </div>
+
+        <header class="brand-header">
+          <div class="logo-runner-badge" aria-hidden="true">🏃‍♂️✖️➗</div>
+          <h1 class="game-title">MATH RUNNER</h1>
+          <p class="game-subtitle">Petualangan Angka</p>
+        </header>
+
+        <!-- Preview lintasan mini animasi -->
+        <div class="mini-track-preview" aria-hidden="true">
+          <div class="mini-cloud"></div>
+          <div class="mini-runner">🏃</div>
+          <div class="mini-gate mini-gate-blue">24</div>
+          <div class="mini-gate mini-gate-yellow">56</div>
+          <div class="mini-gate mini-gate-orange">48</div>
+          <div class="mini-road"></div>
+        </div>
+
+        <!-- Nama Pemain -->
+        <div class="form-group">
+          <label for="player-name" class="field-label">Nama Pemain</label>
+          <input
+            id="player-name"
+            class="name-input"
+            type="text"
+            maxlength="16"
+            placeholder="Ketik namamu (opsional)"
+            autocomplete="off"
+          />
+        </div>
+
+        <!-- Pilih Level Kesulitan -->
+        <div class="form-group">
+          <span class="field-label">Pilih Level</span>
+          <div id="difficulty-group" class="difficulty-grid" role="radiogroup" aria-label="Level kesulitan">
+            <button type="button" class="diff-btn active" data-diff="mudah" aria-pressed="true">
+              <span class="diff-emoji">🌟</span>
+              <strong>Mudah</strong>
+              <small>Perkalian 1–5</small>
+            </button>
+            <button type="button" class="diff-btn" data-diff="sedang" aria-pressed="false">
+              <span class="diff-emoji">⚡</span>
+              <strong>Sedang</strong>
+              <small>Perkalian 1–10</small>
+            </button>
+            <button type="button" class="diff-btn" data-diff="sulit" aria-pressed="false">
+              <span class="diff-emoji">🔥</span>
+              <strong>Sulit</strong>
+              <small>×, ÷ &amp; Campuran</small>
+            </button>
+          </div>
+        </div>
+
+        <button id="btn-start" class="btn-primary" type="button">
+          <span>MULAI LARI!</span>
+          <span aria-hidden="true">▶</span>
+        </button>
+
+        <div class="how-to-box">
+          <strong>Cara Main:</strong> Arahkan pelari ke gerbang jawaban benar memakai tombol
+          <kbd>←</kbd> <kbd>↑</kbd> <kbd>→</kbd>, angka <kbd>1</kbd> <kbd>2</kbd> <kbd>3</kbd>,
+          atau sentuh tombol/gerbang di layar HP. Setiap <strong>5 jawaban benar</strong>, kecepatan naik!
+        </div>
+
+        <!-- Leaderboard Top 5 -->
+        <div class="leaderboard-card">
+          <div class="leaderboard-header">
+            <h2>🏆 Top 5 Skor Terbaik</h2>
+            <button id="btn-reset-lb" class="btn-text-danger" type="button">Hapus</button>
+          </div>
+          <ol id="leaderboard-list" class="leaderboard-list">
+            <li class="lb-empty">Belum ada skor tersimpan. Jadilah pelari pertama!</li>
+          </ol>
+        </div>
+      </div>
+    </section>
+
+    <!-- ==================== HALAMAN GAMEPLAY ==================== -->
+    <section id="game-screen" class="screen" aria-label="Area Permainan">
+      <!-- Top HUD -->
+      <header class="hud-bar">
+        <div class="hud-group">
+          <div id="lives-display" class="lives-pill" aria-label="Nyawa tersisa">
+            <span class="heart active">❤️</span>
+            <span class="heart active">❤️</span>
+            <span class="heart active">❤️</span>
+          </div>
+          <div class="hud-chip chip-score">
+            <small>SKOR</small>
+            <strong id="score-display">0</strong>
+          </div>
+        </div>
+
+        <div class="hud-group">
+          <div class="hud-chip chip-level">
+            <small id="speed-display">1.0× SPEED</small>
+            <strong id="level-display">Lv. 1</strong>
+          </div>
+          <div id="timer-box" class="hud-chip chip-timer">
+            <small>WAKTU</small>
+            <strong id="timer-display">60s</strong>
+          </div>
+          <button id="sound-toggle-game" class="icon-btn hud-icon-btn" type="button" aria-label="Suara">
+            <span class="sound-icon">🔊</span>
+          </button>
+          <button id="btn-pause" class="icon-btn hud-icon-btn" type="button" aria-label="Jeda">
+            ⏸
+          </button>
+        </div>
+      </header>
+
+      <!-- Timer Progress Bar -->
+      <div class="timer-track" aria-hidden="true">
+        <div id="timer-bar-fill" class="timer-fill"></div>
+      </div>
+
+      <!-- Papan Soal -->
+      <div class="question-panel">
+        <div class="question-meta">
+          <span id="question-badge" class="q-badge">Perkalian</span>
+          <span id="level-progress-text" class="q-progress">Menuju Lv. 2: 0/5</span>
+        </div>
+        <div id="question-text" class="question-text" aria-live="polite">7 × 8 = ?</div>
+      </div>
+
+      <!-- Arena Runner -->
+      <main id="arena" class="arena" data-speed-tier="1">
+        <!-- Latar Langit & Parallax -->
+        <div id="sky-layer" class="sky-layer">
+          <div class="sun" aria-hidden="true"></div>
+          <div id="cloud-1" class="cloud cloud-lg" aria-hidden="true"></div>
+          <div id="cloud-2" class="cloud cloud-md" aria-hidden="true"></div>
+          <div id="cloud-3" class="cloud cloud-sm" aria-hidden="true"></div>
+          <div id="hills-far" class="hills hills-far" aria-hidden="true"></div>
+          <div id="hills-near" class="hills hills-near" aria-hidden="true"></div>
+        </div>
+
+        <div class="grass-strip grass-top" aria-hidden="true"></div>
+
+        <!-- Lintasan 3 Jalur -->
+        <div id="road" class="road">
+          <div id="road-lines" class="road-lines" aria-hidden="true"></div>
+
+          <!-- Karakter Pelari (Digambar dengan CSS) -->
+          <div id="runner" class="runner" data-lane="1" aria-label="Karakter Pelari">
+            <div class="runner-shadow"></div>
+            <div class="runner-bounce">
+              <div class="runner-figure">
+                <div class="runner-cap">
+                  <div class="cap-visor"></div>
+                </div>
+                <div class="runner-head">
+                  <div class="runner-eyes">
+                    <span class="eye"></span>
+                    <span class="eye"></span>
+                  </div>
+                  <div class="runner-mouth"></div>
+                </div>
+                <div class="runner-body">
+                  <span class="jersey-symbol">+</span>
+                </div>
+                <div class="runner-arm runner-arm-back"></div>
+                <div class="runner-arm runner-arm-front"></div>
+                <div class="runner-shorts"></div>
+                <div class="runner-leg runner-leg-back"><span class="shoe"></span></div>
+                <div class="runner-leg runner-leg-front"><span class="shoe"></span></div>
+              </div>
+            </div>
+            <div class="runner-dust" aria-hidden="true"></div>
+          </div>
+
+          <!-- 3 Gerbang Jawaban -->
+          <div id="gate-group" class="gate-group">
+            <button type="button" class="gate gate-0" data-lane="0" aria-label="Gerbang Atas">
+              <span class="gate-arrow">←</span>
+              <span class="gate-value">12</span>
+            </button>
+            <button type="button" class="gate gate-1" data-lane="1" aria-label="Gerbang Tengah">
+              <span class="gate-arrow">↑</span>
+              <span class="gate-value">24</span>
+            </button>
+            <button type="button" class="gate gate-2" data-lane="2" aria-label="Gerbang Bawah">
+              <span class="gate-arrow">→</span>
+              <span class="gate-value">36</span>
+            </button>
+          </div>
+
+          <!-- Layer Efek Partikel & Skor Mengambang -->
+          <div id="fx-layer" class="fx-layer" aria-hidden="true"></div>
+        </div>
+
+        <div class="grass-strip grass-bottom" aria-hidden="true"></div>
+
+        <!-- Banner Naik Level -->
+        <div id="levelup-banner" class="levelup-banner" aria-hidden="true">
+          LEVEL UP! ⚡
+        </div>
+      </main>
+
+      <!-- Tombol Kontrol Sentuh / Mobile-First -->
+      <footer class="controls-bar" aria-label="Kontrol Gerbang">
+        <button id="btn-lane-0" class="ctrl-btn ctrl-blue" type="button" data-lane="0">
+          <span class="ctrl-arrow">←</span>
+          <span class="ctrl-label">ATAS</span>
+        </button>
+        <button id="btn-lane-1" class="ctrl-btn ctrl-yellow active" type="button" data-lane="1">
+          <span class="ctrl-arrow">↑</span>
+          <span class="ctrl-label">TENGAH</span>
+        </button>
+        <button id="btn-lane-2" class="ctrl-btn ctrl-orange" type="button" data-lane="2">
+          <span class="ctrl-arrow">→</span>
+          <span class="ctrl-label">BAWAH</span>
+        </button>
+      </footer>
+
+      <!-- Overlay Pause -->
+      <div id="pause-overlay" class="modal-overlay" hidden>
+        <div class="modal-card">
+          <div class="modal-emoji">⏸️</div>
+          <h2>Permainan Dijeda</h2>
+          <p class="modal-sub">Tarik napas sebentar, lanjut kapan saja.</p>
+          <div class="modal-actions">
+            <button id="btn-resume" class="btn-primary" type="button">Lanjutkan ▶</button>
+            <button id="btn-quit-menu" class="btn-secondary" type="button">Kembali ke Menu</button>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ==================== HALAMAN GAME OVER ==================== -->
+    <section id="gameover-screen" class="screen" aria-label="Hasil Permainan">
+      <div class="gameover-card">
+        <div id="go-icon" class="go-icon" aria-hidden="true">🏁</div>
+        <h2 id="go-title" class="go-title">Waktu Habis!</h2>
+        <p id="go-subtitle" class="go-subtitle">Kerja bagus, terus asah kecepatan berhitungmu!</p>
+
+        <div id="go-record-badge" class="record-badge" hidden>
+          🏆 Rekor Baru Top 5!
+        </div>
+
+        <div class="stats-grid">
+          <div class="stat-box stat-score">
+            <small>Skor Akhir</small>
+            <strong id="go-score">0</strong>
+          </div>
+          <div class="stat-box stat-correct">
+            <small>Benar (Sesi Ini)</small>
+            <strong id="go-correct">0</strong>
+          </div>
+          <div class="stat-box stat-best">
+            <small>Benar Terbanyak</small>
+            <strong id="go-best-correct">0</strong>
+          </div>
+          <div class="stat-box stat-level">
+            <small>Level / Akurasi</small>
+            <strong><span id="go-max-level">Lv. 1</span> · <span id="go-accuracy">0%</span></strong>
+          </div>
+        </div>
+
+        <div class="modal-actions">
+          <button id="btn-play-again" class="btn-primary" type="button">Main Lagi 🔄</button>
+          <button id="btn-back-menu" class="btn-secondary" type="button">Ganti Level &amp; Leaderboard</button>
+        </div>
+      </div>
+    </section>
+
+  </div>
+
+  <script src="game.js" defer></script>
+</body>
+</html>

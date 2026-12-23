@@ -1,0 +1,297 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>PETA NUSANTARA - Jelajah Provinsi Indonesia</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link
+    href="https://fonts.googleapis.com/css2?family=Nunito:wght@600;700;800&family=Poppins:wght@700;800;900&display=swap"
+    rel="stylesheet"
+  />
+  <link rel="stylesheet" href="style.css" />
+</head>
+<body>
+  <!-- Latar dekoratif kompas & gelombang laut -->
+  <div class="ocean-bg" aria-hidden="true"></div>
+
+  <div class="app-container">
+    <!-- Bar Atas Global -->
+    <header class="top-bar">
+      <div class="brand-mini">
+        <span class="brand-icon" aria-hidden="true">🧭</span>
+        <span>PETA NUSANTARA</span>
+      </div>
+      <button id="soundToggleBtn" class="icon-btn" type="button" aria-label="Matikan atau nyalakan suara" title="Suara">
+        <span id="soundIcon">🔊</span>
+      </button>
+    </header>
+
+    <!-- ==================== HALAMAN START ==================== -->
+    <main id="startScreen" class="screen active" aria-label="Halaman Utama">
+      <section class="hero-card">
+        <div class="hero-badge">SMP / SMK • 38 Provinsi Indonesia</div>
+        <h1 class="game-title">PETA <span>NUSANTARA</span></h1>
+        <p class="game-subtitle">
+          Terbang melintasi langit Nusantara! Jawab pertanyaan dalam <strong>15 detik</strong> sebelum pesawat jatuh dan buka seluruh wilayah peta Indonesia.
+        </p>
+
+        <!-- Input Nama Pemain -->
+        <div class="player-input-wrap">
+          <label for="playerNameInput">Nama Penjelajah</label>
+          <input
+            id="playerNameInput"
+            type="text"
+            maxlength="18"
+            placeholder="Contoh: Bima, Citra, Kapten..."
+            autocomplete="off"
+          />
+        </div>
+
+        <!-- Pilihan Mode -->
+        <div class="section-label">Pilih Mode Jelajah</div>
+        <div class="mode-grid" role="radiogroup" aria-label="Mode permainan">
+          <button type="button" class="mode-card selected" data-mode="mixed">
+            <span class="mode-emoji">🗺️</span>
+            <span class="mode-name">Campuran</span>
+            <span class="mode-desc">Acak ibu kota, ciri khas &amp; pulau (45 soal)</span>
+          </button>
+          <button type="button" class="mode-card" data-mode="capital">
+            <span class="mode-emoji">🏛️</span>
+            <span class="mode-name">Ibu Kota</span>
+            <span class="mode-desc">Tebak ibu kota dari 38 provinsi</span>
+          </button>
+          <button type="button" class="mode-card" data-mode="feature">
+            <span class="mode-emoji">🌋</span>
+            <span class="mode-name">Ciri Khas</span>
+            <span class="mode-desc">Tebak provinsi dari wisata, ikon &amp; kuliner (45 soal)</span>
+          </button>
+          <button type="button" class="mode-card" data-mode="island">
+            <span class="mode-emoji">🏝️</span>
+            <span class="mode-name">Pulau</span>
+            <span class="mode-desc">Tebak provinsi sesuai pulau lokasinya (38 soal)</span>
+          </button>
+        </div>
+
+        <button id="startBtn" class="btn-primary" type="button">
+          ✈️ MULAI JELAJAH
+        </button>
+
+        <p class="keyboard-hint">💡 Tips: Di laptop bisa tekan tombol <strong>1</strong> <strong>2</strong> <strong>3</strong> <strong>4</strong> untuk menjawab cepat!</p>
+      </section>
+
+      <!-- Papan Skor Terbaik (localStorage) -->
+      <section class="leaderboard-card" aria-label="Papan Skor Terbaik">
+        <div class="lb-header">
+          <h2>🏆 Top 5 Penjelajah</h2>
+          <button id="resetLeaderboardBtn" class="btn-text-small" type="button">Reset</button>
+        </div>
+        <ol id="leaderboardList" class="leaderboard-list"></ol>
+      </section>
+    </main>
+
+    <!-- ==================== HALAMAN GAMEPLAY ==================== -->
+    <main id="gameScreen" class="screen" aria-label="Area Bermain">
+      <!-- HUD Skor, Nyawa, Progress Peta -->
+      <section class="hud-row">
+        <div class="hud-pill hud-score">
+          <span class="hud-label">Skor</span>
+          <span id="scoreDisplay" class="hud-value">0</span>
+        </div>
+        <div class="hud-pill hud-lives" aria-label="Sisa nyawa">
+          <span class="hud-label">Nyawa</span>
+          <span id="livesDisplay" class="hearts">❤️❤️❤️</span>
+        </div>
+        <div class="hud-pill hud-map">
+          <span class="hud-label">Peta</span>
+          <span id="mapProgressDisplay" class="hud-value">0/6</span>
+        </div>
+      </section>
+
+      <!-- Peta Indonesia Sederhana (SVG) -->
+      <section class="map-panel" aria-label="Peta Wilayah Indonesia">
+        <div class="map-meta">
+          <span id="nextUnlockText">5 jawaban benar lagi untuk membuka <strong>Jawa</strong></span>
+          <button id="quitBtn" class="btn-text-small" type="button">Keluar</button>
+        </div>
+
+        <div class="svg-map-wrap">
+          <svg id="indonesiaMap" viewBox="0 0 800 285" role="img" aria-label="Peta enam wilayah Indonesia">
+            <!-- Garis lintang & khatulistiwa halus -->
+            <line x1="0" y1="112" x2="800" y2="112" class="equator-line" />
+            <text x="8" y="106" class="equator-label">0° Khatulistiwa</text>
+
+            <!-- 1. Sumatera -->
+            <g id="region-sumatera" class="map-region locked" data-name="Sumatera">
+              <path d="M40,42 L68,52 L92,78 L118,98 L142,126 L160,152 L176,184 L182,208 L158,205 L140,185 L120,162 L100,136 L76,110 L52,82 L32,62 Z" />
+              <path d="M168,142 L180,148 L178,160 L166,156 Z" />
+              <path d="M188,152 L200,156 L198,168 L187,164 Z" />
+              <circle cx="148" cy="112" r="4.5" />
+              <circle cx="160" cy="108" r="3.5" />
+              <text x="100" y="156" class="region-label">SUMATERA</text>
+            </g>
+
+            <!-- 2. Jawa -->
+            <g id="region-jawa" class="map-region locked" data-name="Jawa">
+              <path d="M194,218 L234,220 L274,223 L318,225 L344,230 L340,242 L302,240 L262,237 L224,234 L190,229 Z" />
+              <path d="M312,216 L336,217 L334,223 L310,222 Z" />
+              <text x="268" y="256" class="region-label">JAWA</text>
+            </g>
+
+            <!-- 3. Kalimantan -->
+            <g id="region-kalimantan" class="map-region locked" data-name="Kalimantan">
+              <path d="M235,105 L258,82 L292,62 L326,56 L354,72 L366,102 L352,130 L342,158 L314,168 L280,162 L248,154 L232,132 Z" />
+              <text x="298" y="122" class="region-label">KALIMANTAN</text>
+            </g>
+
+            <!-- 4. Sulawesi -->
+            <g id="region-sulawesi" class="map-region locked" data-name="Sulawesi">
+              <path d="M402,112 L428,104 L468,94 L478,106 L440,118 L428,132 L456,128 L470,138 L442,146 L432,154 L458,176 L446,192 L422,168 L412,174 L416,198 L400,200 L396,170 L402,148 L392,132 Z" />
+              <text x="434" y="214" class="region-label">SULAWESI</text>
+            </g>
+
+            <!-- 5. Bali & Nusa Tenggara -->
+            <g id="region-bali_nusa" class="map-region locked" data-name="Bali & Nusa Tenggara">
+              <path d="M352,231 L368,232 L366,242 L350,240 Z" />
+              <path d="M376,232 L396,233 L394,244 L374,242 Z" />
+              <path d="M404,234 L436,235 L433,246 L402,244 Z" />
+              <path d="M446,234 L490,236 L488,247 L444,244 Z" />
+              <path d="M452,253 L478,254 L474,264 L449,262 Z" />
+              <path d="M498,246 L536,240 L534,254 L496,258 Z" />
+              <text x="442" y="276" class="region-label">BALI &amp; NUSA TENGGARA</text>
+            </g>
+
+            <!-- 6. Maluku & Papua -->
+            <g id="region-maluku_papua" class="map-region locked" data-name="Maluku & Papua">
+              <!-- Halmahera -->
+              <path d="M510,94 L526,90 L524,114 L538,118 L534,128 L518,126 L516,144 L506,140 L508,116 Z" />
+              <!-- Buru & Seram -->
+              <path d="M500,174 L522,172 L520,185 L498,186 Z" />
+              <path d="M530,170 L566,174 L564,187 L528,183 Z" />
+              <!-- Papua -->
+              <path d="M578,126 L614,118 L636,130 L664,128 L712,134 L756,140 L758,218 L732,226 L706,204 L680,192 L650,182 L624,166 L602,158 L586,144 Z" />
+              <text x="676" y="168" class="region-label">MALUKU &amp; PAPUA</text>
+            </g>
+
+            <!-- Penanda Lokasi Setelah Dijawab -->
+            <circle id="targetPing" class="target-ping hidden" cx="400" cy="140" r="10" />
+
+            <!-- Sprite Pesawat Penjelajah -->
+            <g id="planeSprite" class="plane-sprite" transform="translate(400, 120)">
+              <circle class="plane-shadow" cx="4" cy="18" r="10" />
+              <g id="planeBody">
+                <path d="M22,0 L6,-4 L-4,-18 L-10,-18 L-4,-4 L-18,-3 L-23,-10 L-27,-10 L-24,0 L-27,10 L-23,10 L-18,3 L-4,4 L-10,18 L-4,18 L6,4 Z" fill="#facc15" stroke="#1e293b" stroke-width="2" stroke-linejoin="round" />
+                <ellipse cx="7" cy="0" rx="5" ry="2.2" fill="#38bdf8" />
+              </g>
+            </g>
+          </svg>
+        </div>
+
+        <!-- Chip Status 6 Wilayah -->
+        <div id="regionChips" class="region-chips"></div>
+      </section>
+
+      <!-- Timer 15 Detik -->
+      <section class="timer-section" aria-label="Batas waktu menjawab">
+        <div class="timer-track">
+          <div id="timerBar" class="timer-bar"></div>
+        </div>
+        <div id="timerText" class="timer-text">15 dtk</div>
+      </section>
+
+      <!-- Kartu Soal Utama -->
+      <section class="question-card" aria-live="polite">
+        <div class="question-meta">
+          <span id="questionCategory" class="badge-category">Ibu Kota</span>
+          <span id="questionCounter" class="question-counter">Soal 1/38</span>
+        </div>
+        <div id="questionEmoji" class="question-emoji" aria-hidden="true">🏛️</div>
+        <h2 id="questionText" class="question-text">Memuat soal...</h2>
+      </section>
+
+      <!-- 4 Pilihan Kartu Jawaban -->
+      <section id="optionsGrid" class="options-grid" aria-label="Pilihan jawaban">
+        <button type="button" class="option-btn" data-index="0">
+          <span class="opt-key">1</span>
+          <span class="opt-text">-</span>
+        </button>
+        <button type="button" class="option-btn" data-index="1">
+          <span class="opt-key">2</span>
+          <span class="opt-text">-</span>
+        </button>
+        <button type="button" class="option-btn" data-index="2">
+          <span class="opt-key">3</span>
+          <span class="opt-text">-</span>
+        </button>
+        <button type="button" class="option-btn" data-index="3">
+          <span class="opt-key">4</span>
+          <span class="opt-text">-</span>
+        </button>
+      </section>
+    </main>
+
+    <!-- ==================== HALAMAN GAME OVER ==================== -->
+    <main id="gameOverScreen" class="screen" aria-label="Hasil Permainan">
+      <section class="gameover-card">
+        <div id="gameOverEmoji" class="go-emoji">🛬</div>
+        <h2 id="gameOverTitle" class="go-title">Ekspedisi Berakhir!</h2>
+        <p id="gameOverSubtitle" class="go-subtitle">Pesawat mendarat darurat, tapi ilmu barumu sudah terkumpul.</p>
+
+        <div id="newRecordBadge" class="record-badge hidden">🏆 Masuk Top 5 Penjelajah!</div>
+
+        <div class="stats-grid">
+          <div class="stat-box gold">
+            <span class="stat-label">Skor Akhir</span>
+            <span id="finalScore" class="stat-value">0</span>
+          </div>
+          <div class="stat-box">
+            <span class="stat-label">Benar</span>
+            <span id="finalCorrect" class="stat-value">0/0</span>
+          </div>
+          <div class="stat-box">
+            <span class="stat-label">Akurasi</span>
+            <span id="finalAccuracy" class="stat-value">0%</span>
+          </div>
+          <div class="stat-box">
+            <span class="stat-label">Wilayah</span>
+            <span id="finalRegions" class="stat-value">0/6</span>
+          </div>
+        </div>
+
+        <div class="wrong-review">
+          <h3>📝 Evaluasi Soal Salah (Maks. 5)</h3>
+          <ul id="wrongList" class="wrong-list"></ul>
+        </div>
+
+        <div class="go-actions">
+          <button id="playAgainBtn" class="btn-primary" type="button">🔄 MAIN LAGI</button>
+          <button id="homeBtn" class="btn-secondary" type="button">🏠 Beranda</button>
+        </div>
+      </section>
+    </main>
+  </div>
+
+  <!-- ==================== POPUP FAKTA (4 DETIK) ==================== -->
+  <div id="factModal" class="modal-backdrop hidden" role="dialog" aria-modal="true" aria-labelledby="factStatusTitle">
+    <div class="fact-card">
+      <div id="factStatusBadge" class="fact-status correct">✅ BENAR! +100 Poin</div>
+      <div id="unlockBanner" class="unlock-banner hidden"></div>
+      <div class="fact-body">
+        <div id="factEmoji" class="fact-emoji">🌋</div>
+        <h3 id="factStatusTitle" class="fact-province">Jawa Timur</h3>
+        <p id="factAnswerLine" class="fact-answer-line">Jawaban benar: <strong>Surabaya</strong></p>
+        <p id="factText" class="fact-text"></p>
+      </div>
+      <div class="fact-progress-track">
+        <div id="factProgressBar" class="fact-progress-bar"></div>
+      </div>
+      <button id="nextQuestionBtn" class="btn-skip" type="button">
+        Lanjut (<span id="factCountdown">4</span>s) ⏭️
+      </button>
+    </div>
+  </div>
+
+  <script src="game.js"></script>
+</body>
+</html>

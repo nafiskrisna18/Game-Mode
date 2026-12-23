@@ -1,0 +1,244 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>LAB MOLEKUL - Racik Senyawa</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link
+    href="https://fonts.googleapis.com/css2?family=Nunito:wght@500;600;700;800&family=Poppins:wght@600;700;800&display=swap"
+    rel="stylesheet"
+  />
+  <link rel="stylesheet" href="style.css" />
+</head>
+<body>
+  <div class="app-shell">
+    <!-- ==================== HALAMAN START ==================== -->
+    <section id="screen-start" class="screen active" aria-label="Halaman Utama">
+      <div class="start-card">
+        <div class="brand-row">
+          <div class="brand-logo" aria-hidden="true">
+            <svg viewBox="0 0 48 48" width="44" height="44" fill="none">
+              <path d="M18 6h12M20 6v12L9.5 36.2A4 4 0 0 0 13 42h22a4 4 0 0 0 3.5-5.8L28 18V6" stroke="#0f766e" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round" />
+              <path d="M14.2 31h19.6l3.4 5.8a1.6 1.6 0 0 1-1.4 2.4H12.2a1.6 1.6 0 0 1-1.4-2.4L14.2 31Z" fill="#2dd4bf" opacity="0.85" />
+              <circle cx="20" cy="34.5" r="2" fill="#ffffff" />
+              <circle cx="27" cy="36.5" r="1.5" fill="#ffffff" />
+              <circle cx="24" cy="24" r="2.2" fill="#38bdf8" />
+            </svg>
+          </div>
+          <div>
+            <h1 class="game-title">LAB MOLEKUL</h1>
+            <p class="game-subtitle">Racik Senyawa · Kimia SMP / SMK Kelas 10</p>
+          </div>
+          <button id="btn-sound-start" class="icon-btn" type="button" title="Suara" aria-label="Aktifkan atau matikan suara">
+            🔊
+          </button>
+        </div>
+
+        <div class="name-box">
+          <label for="player-name" class="field-label">Nama Ilmuwan</label>
+          <input
+            type="text"
+            id="player-name"
+            class="name-input"
+            maxlength="20"
+            placeholder="Contoh: Bima, Sinta..."
+            autocomplete="off"
+          />
+        </div>
+
+        <div class="level-section">
+          <span class="field-label">Pilih Tingkat Kesulitan</span>
+          <div class="level-grid" role="radiogroup" aria-label="Tingkat Kesulitan">
+            <button type="button" class="level-card selected" data-level="mudah">
+              <span class="level-pill mudah">Mudah</span>
+              <span class="level-examples">Air (H₂O), Oksigen (O₂), CO₂, dll.</span>
+            </button>
+            <button type="button" class="level-card" data-level="sedang">
+              <span class="level-pill sedang">Sedang</span>
+              <span class="level-examples">Garam (NaCl), Metana (CH₄), NH₃, dll.</span>
+            </button>
+            <button type="button" class="level-card" data-level="sulit">
+              <span class="level-pill sulit">Sulit</span>
+              <span class="level-examples">Glukosa (C₆H₁₂O₆), H₂SO₄, CaCO₃, dll.</span>
+            </button>
+          </div>
+        </div>
+
+        <button id="btn-start" type="button" class="btn-primary btn-start">
+          Mulai Eksperimen
+        </button>
+
+        <div class="start-tips">
+          <span>+150 poin / molekul</span>
+          <span>•</span>
+          <span>Combo 3× = +300 bonus</span>
+          <span>•</span>
+          <span>120 detik · 3 nyawa</span>
+        </div>
+
+        <div class="leaderboard-box">
+          <div class="leaderboard-head">
+            <h2>Papan Rekor (Top 5)</h2>
+          </div>
+          <ol id="leaderboard-list" class="leaderboard-list"></ol>
+        </div>
+      </div>
+    </section>
+
+    <!-- ==================== HALAMAN GAMEPLAY ==================== -->
+    <section id="screen-game" class="screen" aria-label="Arena Laboratorium">
+      <header class="hud-bar">
+        <button id="btn-home" class="icon-btn" type="button" title="Kembali ke Menu" aria-label="Kembali ke menu utama">
+          ←
+        </button>
+
+        <div class="hud-metrics">
+          <div class="hud-chip">
+            <span class="hud-label">Skor</span>
+            <strong id="hud-score">0</strong>
+          </div>
+          <div id="hud-timer-wrap" class="hud-chip timer-chip">
+            <span class="hud-label">Waktu</span>
+            <strong id="hud-timer">120s</strong>
+          </div>
+          <div class="hud-chip lives-chip" aria-label="Nyawa tersisa">
+            <div id="hud-lives" class="hearts"></div>
+          </div>
+        </div>
+
+        <button id="btn-sound" class="icon-btn" type="button" title="Suara" aria-label="Aktifkan atau matikan suara">
+          🔊
+        </button>
+      </header>
+
+      <div class="combo-strip">
+        <span id="hud-combo" class="combo-badge">Combo: 0 / 3</span>
+        <span id="target-progress" class="progress-text">Molekul #1</span>
+      </div>
+
+      <main class="lab-workspace">
+        <!-- Kolom Kiri (Target & Tabung Reaksi) -->
+        <div class="lab-visual-col">
+          <div class="target-card">
+            <div class="target-top">
+              <span class="target-instruction">Pesanan Molekul</span>
+              <span id="target-level-badge" class="level-pill mudah">Mudah</span>
+            </div>
+            <h2 id="target-name" class="target-name">Air</h2>
+            <div class="target-formula-wrap">
+              <span class="formula-caption">Target:</span>
+              <div id="target-masked" class="masked-formula" aria-label="Rumus molekul yang disembunyikan sebagian"></div>
+            </div>
+          </div>
+
+          <div id="tube-stage" class="tube-stage">
+            <div id="tube-fx" class="tube-fx" aria-hidden="true"></div>
+            <div id="test-tube" class="test-tube">
+              <div class="tube-rim"></div>
+              <div class="tube-body">
+                <div class="tube-scale" aria-hidden="true">
+                  <span></span><span></span><span></span><span></span><span></span>
+                </div>
+                <div id="tube-liquid" class="tube-liquid"></div>
+                <div id="tube-atoms" class="tube-atoms"></div>
+                <div class="tube-gloss" aria-hidden="true"></div>
+              </div>
+            </div>
+            <p id="feedback-banner" class="feedback-banner" aria-live="polite"></p>
+          </div>
+        </div>
+
+        <!-- Kolom Kanan (Daftar Atom, Kontrol, Tombol Atom) -->
+        <div class="lab-control-col">
+          <div class="selected-panel">
+            <div class="selected-head">
+              <span>Atom Dipilih</span>
+              <span id="selected-count" class="count-pill">0 atom</span>
+            </div>
+            <div id="selected-summary" class="selected-summary">
+              <span class="empty-hint">Klik tombol atom di bawah untuk mengisi tabung.</span>
+            </div>
+          </div>
+
+          <div class="action-row">
+            <button id="btn-undo" type="button" class="btn-secondary" disabled>
+              ⌫ Hapus
+            </button>
+            <button id="btn-reset" type="button" class="btn-secondary" disabled>
+              ↺ Reset
+            </button>
+            <button id="btn-mix" type="button" class="btn-primary btn-mix" disabled>
+              RACIK
+            </button>
+          </div>
+
+          <div id="atom-grid" class="atom-grid" aria-label="Pilihan tombol atom"></div>
+        </div>
+      </main>
+    </section>
+
+    <!-- ==================== OVERLAY KARTU FAKTA (3 DETIK) ==================== -->
+    <div id="fact-overlay" class="fact-overlay hidden" role="dialog" aria-modal="true" aria-labelledby="fact-name">
+      <div class="fact-card">
+        <div id="fact-badge" class="fact-badge">Racikan Tepat!</div>
+        <div id="fact-formula" class="fact-formula">H₂O</div>
+        <h3 id="fact-name" class="fact-name">Air</h3>
+        <div id="fact-points" class="fact-points">+150 poin</div>
+        <p id="fact-text" class="fact-text"></p>
+        <div class="fact-timer-track">
+          <div id="fact-progress-bar" class="fact-timer-fill"></div>
+        </div>
+        <button id="btn-fact-next" type="button" class="btn-primary btn-fact-next">
+          Lanjut Sekarang →
+        </button>
+      </div>
+    </div>
+
+    <!-- ==================== HALAMAN GAME OVER ==================== -->
+    <section id="screen-gameover" class="screen" aria-label="Hasil Akhir">
+      <div class="gameover-card">
+        <span id="gameover-new-record" class="record-badge hidden">Rekor Baru Top 5!</span>
+        <h2 id="gameover-title" class="gameover-title">Waktu Habis!</h2>
+        <p id="gameover-subtitle" class="gameover-subtitle">Eksperimen selesai, ini laporan laboratoriummu.</p>
+
+        <div class="stats-grid">
+          <div class="stat-box highlight">
+            <span class="stat-label">Skor Akhir</span>
+            <strong id="final-score">0</strong>
+          </div>
+          <div class="stat-box">
+            <span class="stat-label">Molekul Berhasil</span>
+            <strong id="final-correct">0</strong>
+          </div>
+          <div class="stat-box">
+            <span class="stat-label">Akurasi</span>
+            <strong id="final-accuracy">0%</strong>
+          </div>
+          <div class="stat-box">
+            <span class="stat-label">Combo Terbaik</span>
+            <strong id="final-max-streak">0×</strong>
+          </div>
+        </div>
+
+        <div class="failed-box">
+          <h3>Senyawa yang Sempat Gagal</h3>
+          <ul id="failed-list" class="failed-list"></ul>
+        </div>
+
+        <div class="gameover-actions">
+          <button id="btn-play-again" type="button" class="btn-primary">
+            Main Lagi
+          </button>
+          <button id="btn-back-menu" type="button" class="btn-secondary">
+            Menu Utama
+          </button>
+        </div>
+      </div>
+    </section>
+  </div>
+
+  <script src="game.js"></script>
+</body>
+</html>

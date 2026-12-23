@@ -1,0 +1,308 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>CYBER DEFENDER - Jaga Sistem dari Hacker</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link
+    href="https://fonts.googleapis.com/css2?family=Poppins:wght@500;600;700;800;900&display=swap"
+    rel="stylesheet"
+  />
+  <link rel="stylesheet" href="style.css" />
+</head>
+<body>
+  <div class="cyber-bg" aria-hidden="true"></div>
+
+  <main class="app-shell">
+    <!-- ==================== HALAMAN START ==================== -->
+    <section id="start-screen" class="screen active" aria-label="Halaman Utama">
+      <div class="brand-header">
+        <div class="brand-top-row">
+          <span class="edu-badge">SMK Kelas 10 • Teknik Informatika</span>
+          <button id="sound-toggle-start" class="icon-btn" type="button" title="Aktifkan/Matikan Suara">
+            🔊 Suara ON
+          </button>
+        </div>
+
+        <h1 class="game-title">
+          <span class="shield-logo" aria-hidden="true">🛡️</span>
+          CYBER <span>DEFENDER</span>
+        </h1>
+        <p class="game-subtitle">Jaga Sistem dari Hacker</p>
+      </div>
+
+      <div class="panel start-card">
+        <div class="form-group">
+          <label for="player-name" class="field-label">Nama Admin Siber</label>
+          <input
+            id="player-name"
+            type="text"
+            maxlength="18"
+            placeholder="Contoh: Budi_TKJ"
+            autocomplete="off"
+          />
+        </div>
+
+        <div class="form-group">
+          <span class="field-label">Pilih Mode Serangan</span>
+          <div id="mode-buttons" class="mode-grid" role="group" aria-label="Pilih mode kesulitan">
+            <button type="button" class="mode-btn selected" data-mode="mudah">
+              <span class="mode-name">🟢 MUDAH</span>
+              <span class="mode-desc">Phishing &amp; Password</span>
+              <span class="mode-count">16 skenario</span>
+            </button>
+            <button type="button" class="mode-btn" data-mode="sedang">
+              <span class="mode-name">🟡 SEDANG</span>
+              <span class="mode-desc">Phishing + Malware + WiFi Publik</span>
+              <span class="mode-count">30 skenario</span>
+            </button>
+            <button type="button" class="mode-btn" data-mode="sulit">
+              <span class="mode-name">🔴 SULIT</span>
+              <span class="mode-desc">Semua + Social Engineering + Backup</span>
+              <span class="mode-count">44 skenario</span>
+            </button>
+          </div>
+        </div>
+
+        <button id="start-btn" class="primary-cta" type="button">
+          ▶ MULAI BERTAHAN
+        </button>
+
+        <div class="legend-grid" aria-label="Panduan 4 Aksi">
+          <div class="legend-item leg-blokir">
+            <kbd>1</kbd><strong>BLOKIR</strong>
+            <span>Ancaman / file berbahaya</span>
+          </div>
+          <div class="legend-item leg-izinkan">
+            <kbd>2</kbd><strong>IZINKAN</strong>
+            <span>Aktivitas aman &amp; resmi</span>
+          </div>
+          <div class="legend-item leg-laporkan">
+            <kbd>3</kbd><strong>LAPORKAN</strong>
+            <span>Penipuan / phishing</span>
+          </div>
+          <div class="legend-item leg-perkuat">
+            <kbd>4</kbd><strong>PERKUAT</strong>
+            <span>Celah keamanan akun/data</span>
+          </div>
+        </div>
+      </div>
+
+      <!-- Leaderboard Top 5 -->
+      <div class="panel leaderboard-panel">
+        <div class="panel-head-row">
+          <h2>🏆 Top 5 Skor Terbaik</h2>
+          <button id="clear-lb-btn" class="text-btn" type="button">Reset</button>
+        </div>
+        <ol id="leaderboard-list" class="leaderboard-list"></ol>
+      </div>
+    </section>
+
+    <!-- ==================== HALAMAN GAMEPLAY ==================== -->
+    <section id="game-screen" class="screen" aria-label="Arena Permainan">
+      <!-- Bar Atas -->
+      <header class="hud-top">
+        <div class="hud-stat">
+          <span class="hud-label">SKOR</span>
+          <strong id="hud-score" class="hud-value neon-green">0</strong>
+        </div>
+
+        <div class="hud-center">
+          <div class="level-chip">
+            <span id="hud-level-badge">LVL 1</span>
+            <span id="hud-level-name">Firewall</span>
+          </div>
+          <div class="meta-pills">
+            <span id="hud-mode" class="mini-pill">MUDAH</span>
+            <span id="hud-speed" class="mini-pill">10.0s/kartu</span>
+            <span id="hud-wave" class="mini-pill">Wave 1</span>
+          </div>
+        </div>
+
+        <div class="hud-controls">
+          <button id="sound-toggle-game" class="icon-btn compact" type="button" title="Suara">🔊</button>
+          <button id="quit-btn" class="icon-btn compact danger-outline" type="button" title="Akhiri Game">
+            Akhiri
+          </button>
+        </div>
+      </header>
+
+      <!-- Bar Nyawa/HP Firewall & Progres Level -->
+      <div class="bars-panel">
+        <div class="bar-block">
+          <div class="bar-row">
+            <span class="bar-title">HP Sistem / Firewall</span>
+            <span class="bar-meta">
+              <span id="hp-hearts" class="hearts" aria-label="Nyawa tersisa">❤️❤️❤️</span>
+              <strong id="hp-percent">100%</strong>
+            </span>
+          </div>
+          <div class="progress-track hp-track">
+            <div id="hp-bar-fill" class="progress-fill hp-fill" style="width: 100%"></div>
+          </div>
+        </div>
+
+        <div class="bar-block">
+          <div class="bar-row">
+            <span class="bar-title">Daya Pertahanan (Naik Level)</span>
+            <span id="firewall-progress-text" class="bar-meta">0 / 5 menuju LVL 2</span>
+          </div>
+          <div class="progress-track fw-track">
+            <div id="firewall-bar-fill" class="progress-fill fw-fill" style="width: 0%"></div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Timer Hitung Mundur -->
+      <div class="timer-wrapper">
+        <div class="timer-row">
+          <span>⏱️ Waktu Respons</span>
+          <strong id="timer-text">10.0 dtk</strong>
+        </div>
+        <div class="timer-track">
+          <div id="timer-bar-fill" class="timer-fill" style="width: 100%"></div>
+        </div>
+      </div>
+
+      <!-- Toast Naik Level -->
+      <div id="levelup-toast" class="levelup-toast hidden" role="status" aria-live="polite">
+        ⚡ <span id="levelup-text">LEVEL UP!</span>
+      </div>
+
+      <!-- Kartu Serangan -->
+      <div class="card-stage">
+        <div id="score-float" class="score-float hidden">+100</div>
+
+        <article id="attack-card" class="attack-card">
+          <div class="card-topbar">
+            <div class="channel-info">
+              <span id="card-icon" class="card-icon" aria-hidden="true">📧</span>
+              <div>
+                <span id="card-channel" class="card-channel">EMAIL</span>
+                <span id="card-time" class="card-time">• Baru saja</span>
+              </div>
+            </div>
+            <span id="card-difficulty" class="diff-badge">MUDAH</span>
+          </div>
+
+          <div class="card-sender-row">
+            <span class="sender-label">Dari / Sumber:</span>
+            <code id="card-sender" class="sender-value">pengirim@domain.com</code>
+          </div>
+
+          <h2 id="card-title" class="card-title">Judul Serangan</h2>
+          <p id="card-message" class="card-message">Isi pesan serangan akan tampil di sini.</p>
+
+          <div id="card-attachment-wrap" class="attachment-box hidden">
+            <span class="attach-icon" aria-hidden="true">📎</span>
+            <code id="card-attachment">file.exe</code>
+          </div>
+        </article>
+      </div>
+
+      <!-- 4 Tombol Aksi -->
+      <div id="action-buttons" class="actions-grid" role="group" aria-label="Pilih tindakan">
+        <button type="button" class="action-btn btn-blokir" data-action="BLOKIR">
+          <kbd class="key-hint">1</kbd>
+          <span class="action-main">🛑 BLOKIR</span>
+          <span class="action-sub">Tolak Ancaman</span>
+        </button>
+
+        <button type="button" class="action-btn btn-izinkan" data-action="IZINKAN">
+          <kbd class="key-hint">2</kbd>
+          <span class="action-main">✅ IZINKAN</span>
+          <span class="action-sub">Aman &amp; Sah</span>
+        </button>
+
+        <button type="button" class="action-btn btn-laporkan" data-action="LAPORKAN">
+          <kbd class="key-hint">3</kbd>
+          <span class="action-main">⚠️ LAPORKAN</span>
+          <span class="action-sub">Penipuan / Phishing</span>
+        </button>
+
+        <button type="button" class="action-btn btn-perkuat" data-action="PERKUAT">
+          <kbd class="key-hint">4</kbd>
+          <span class="action-main">🔐 PERKUAT</span>
+          <span class="action-sub">Amankan Celah</span>
+        </button>
+      </div>
+
+      <p class="keyboard-tip">
+        Tip laptop: tekan tombol <kbd>1</kbd> <kbd>2</kbd> <kbd>3</kbd> <kbd>4</kbd> untuk merespons lebih cepat.
+      </p>
+    </section>
+
+    <!-- ==================== HALAMAN GAME OVER ==================== -->
+    <section id="gameover-screen" class="screen" aria-label="Hasil Permainan">
+      <div class="panel gameover-panel">
+        <div id="go-banner" class="go-banner">SISTEM DIJEBOL!</div>
+        <h2 id="go-title" class="go-title">Game Over</h2>
+        <p id="go-subtitle" class="go-subtitle">Evaluasi hasil pertahanan siber kamu.</p>
+        <div id="go-best-badge" class="best-badge hidden">🏅 Rekor Baru Masuk Top 5!</div>
+
+        <div class="stats-grid">
+          <div class="stat-box">
+            <span class="stat-label">Skor Akhir</span>
+            <strong id="go-score" class="stat-num neon-green">0</strong>
+          </div>
+          <div class="stat-box">
+            <span class="stat-label">Serangan Diblokir / Benar</span>
+            <strong id="go-blocked" class="stat-num">0</strong>
+          </div>
+          <div class="stat-box">
+            <span class="stat-label">Akurasi</span>
+            <strong id="go-accuracy" class="stat-num neon-cyan">0%</strong>
+          </div>
+          <div class="stat-box">
+            <span class="stat-label">Level Tercapai</span>
+            <strong id="go-level" class="stat-num">LVL 1</strong>
+          </div>
+        </div>
+
+        <div id="mistakes-section" class="mistakes-section">
+          <h3>🚨 5 Kesalahan Terbesar &amp; Jawaban Benar</h3>
+          <div id="mistakes-list" class="mistakes-list"></div>
+        </div>
+
+        <div class="go-actions">
+          <button id="play-again-btn" class="primary-cta" type="button">↻ Main Lagi</button>
+          <button id="back-menu-btn" class="secondary-cta" type="button">🏠 Menu Utama</button>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <!-- ==================== POPUP "KENAPA?" (4 DETIK) ==================== -->
+  <div id="feedback-overlay" class="feedback-overlay hidden" role="dialog" aria-modal="true" aria-labelledby="feedback-status">
+    <div id="feedback-card" class="feedback-card">
+      <div class="feedback-top">
+        <span id="feedback-status" class="feedback-status">BENAR!</span>
+        <span id="feedback-delta" class="feedback-delta">+100 POIN</span>
+      </div>
+
+      <p class="feedback-answer-line">
+        Jawaban tepat: <strong id="feedback-correct-answer" class="answer-pill">BLOKIR</strong>
+      </p>
+
+      <div class="feedback-why-box">
+        <span class="why-label">💡 Kenapa?</span>
+        <p id="feedback-why" class="feedback-why"></p>
+      </div>
+
+      <div class="feedback-progress-wrap">
+        <div class="feedback-progress-track">
+          <div id="feedback-timer-fill" class="feedback-timer-fill" style="width: 100%"></div>
+        </div>
+        <div class="feedback-footer">
+          <span id="feedback-countdown">Lanjut otomatis dalam 4 dtk</span>
+          <button id="feedback-next-btn" class="feedback-next-btn" type="button">Lanjut ⏭</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <script src="game.js"></script>
+</body>
+</html>

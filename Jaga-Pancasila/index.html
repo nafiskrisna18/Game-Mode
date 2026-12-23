@@ -1,0 +1,281 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>PENJAGA PANCASILA - Benteng Nilai Bangsa</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link
+    href="https://fonts.googleapis.com/css2?family=Nunito:wght@600;700;800&family=Poppins:wght@500;600;700;800;900&display=swap"
+    rel="stylesheet"
+  />
+  <link rel="stylesheet" href="style.css" />
+</head>
+<body>
+  <div class="bg-pattern" aria-hidden="true"></div>
+
+  <div class="app-shell">
+    <!-- ==================== HALAMAN START ==================== -->
+    <section id="screen-start" class="screen active" aria-label="Halaman Utama">
+      <header class="start-header">
+        <div class="top-utility">
+          <span class="edu-pill">PPKn SMP / SMK</span>
+          <button id="btn-mute-start" class="icon-btn" type="button" aria-label="Atur suara" title="Suara Aktif">
+            🔊
+          </button>
+        </div>
+
+        <div class="hero-emblem" aria-hidden="true">
+          <span class="hero-shield">🛡️</span>
+        </div>
+
+        <h1 class="game-title">PENJAGA PANCASILA</h1>
+        <p class="game-subtitle">Benteng Nilai Bangsa</p>
+        <p class="game-desc">
+          Pertahankan benteng dari serangan tantangan! Pilih perisai sila yang tepat sebelum waktu habis.
+        </p>
+      </header>
+
+      <div class="panel name-panel">
+        <label for="player-name" class="field-label">Nama Penjaga (untuk Papan Skor)</label>
+        <input
+          id="player-name"
+          class="text-input"
+          type="text"
+          maxlength="24"
+          placeholder="Contoh: Bima Kelas X"
+          autocomplete="off"
+        />
+      </div>
+
+      <div class="panel">
+        <h2 class="panel-title">Pilih Mode Permainan</h2>
+        <div id="mode-grid" class="mode-grid">
+          <button type="button" class="mode-card" data-mode="sila">
+            <span class="mode-icon" aria-hidden="true">📜</span>
+            <span class="mode-name">Mode Sila</span>
+            <span class="mode-info">Tebak sila dari contoh pengamalan (20 soal)</span>
+          </button>
+
+          <button type="button" class="mode-card" data-mode="lambang">
+            <span class="mode-icon" aria-hidden="true">⭐</span>
+            <span class="mode-name">Mode Lambang</span>
+            <span class="mode-info">Tebak sila dari lambang &amp; maknanya (15 soal)</span>
+          </button>
+
+          <button type="button" class="mode-card" data-mode="kasus">
+            <span class="mode-icon" aria-hidden="true">🏫</span>
+            <span class="mode-name">Mode Studi Kasus</span>
+            <span class="mode-info">Soal cerita sekolah, rumah &amp; masyarakat (20 soal)</span>
+          </button>
+
+          <button type="button" class="mode-card mode-featured" data-mode="campuran">
+            <span class="mode-icon" aria-hidden="true">🔥</span>
+            <span class="mode-name">Mode Campuran</span>
+            <span class="mode-info">Semua jenis tantangan diacak (55 soal)</span>
+          </button>
+        </div>
+        <p class="shortcut-hint">
+          Tips: Di laptop/PC kamu bisa menekan tombol keyboard <strong>1–5</strong> untuk memilih perisai dengan cepat.
+        </p>
+      </div>
+
+      <div class="panel leaderboard-panel">
+        <div class="panel-head-row">
+          <h2 class="panel-title">🏆 5 Skor Terbaik</h2>
+          <button id="btn-reset-lb" class="btn-link" type="button">Reset Skor</button>
+        </div>
+        <ol id="leaderboard-list" class="leaderboard-list"></ol>
+      </div>
+    </section>
+
+    <!-- ==================== HALAMAN GAMEPLAY ==================== -->
+    <section id="screen-game" class="screen" aria-label="Arena Permainan">
+      <!-- Top HUD -->
+      <header class="game-hud">
+        <button id="btn-home" class="hud-btn" type="button" aria-label="Kembali ke menu utama">
+          ← Menu
+        </button>
+
+        <div class="hud-center">
+          <div class="hud-stat">
+            <span class="hud-label">SKOR</span>
+            <span id="hud-score" class="hud-value">0</span>
+          </div>
+          <div class="hud-stat">
+            <span class="hud-label">SOAL</span>
+            <span id="hud-question-num" class="hud-value">1/20</span>
+          </div>
+          <div class="hud-stat">
+            <span class="hud-label">NYAWA</span>
+            <span id="hud-lives" class="hud-hearts" aria-label="3 nyawa tersisa">❤️❤️❤️</span>
+          </div>
+        </div>
+
+        <button id="btn-mute-game" class="icon-btn hud-mute" type="button" aria-label="Atur suara" title="Suara Aktif">
+          🔊
+        </button>
+      </header>
+
+      <!-- Level Benteng & Progress -->
+      <div class="level-bar-card">
+        <div class="level-meta">
+          <span id="hud-level-badge" class="level-badge">Level 1</span>
+          <strong id="hud-level-name" class="level-name">Pagar Kayu</strong>
+          <span id="hud-progress-text" class="progress-text">0/5 menuju Level 2</span>
+        </div>
+        <div class="level-track" role="progressbar" aria-label="Progres level benteng">
+          <div id="hud-progress-fill" class="level-fill"></div>
+        </div>
+      </div>
+
+      <!-- Visual Benteng -->
+      <div id="fortress-stage" class="fortress-stage">
+        <div id="enemy-threat" class="enemy-threat" aria-hidden="true">
+          <span class="enemy-badge">⚔️ Tantangan Datang!</span>
+        </div>
+        <div id="fortress-svg-container" class="fortress-svg-container"></div>
+        <div id="levelup-toast" class="levelup-toast" role="status" aria-live="polite"></div>
+      </div>
+
+      <!-- Timer Bar -->
+      <div class="timer-container">
+        <div class="timer-head">
+          <span class="timer-label">⏳ Waktu Bertahan</span>
+          <span id="timer-text" class="timer-text">12 dtk</span>
+        </div>
+        <div class="timer-track">
+          <div id="timer-bar-fill" class="timer-fill"></div>
+        </div>
+      </div>
+
+      <!-- Kartu Soal / Pernyataan -->
+      <main class="question-card" aria-live="polite">
+        <span id="question-mode-tag" class="question-tag">Pengamalan Sila</span>
+        <p id="question-text" class="question-text">Memuat soal...</p>
+      </main>
+
+      <!-- 5 Perisai Sila -->
+      <div id="shields-grid" class="shields-grid" role="group" aria-label="Pilihan Perisai Sila 1 sampai 5">
+        <button type="button" class="shield-btn" data-sila="1">
+          <span class="key-hint">1</span>
+          <span class="shield-emoji" aria-hidden="true">⭐</span>
+          <span class="shield-meta">
+            <span class="shield-num">Sila 1 • Bintang</span>
+            <span class="shield-text">Ketuhanan Yang Maha Esa</span>
+          </span>
+        </button>
+
+        <button type="button" class="shield-btn" data-sila="2">
+          <span class="key-hint">2</span>
+          <span class="shield-emoji" aria-hidden="true">⛓️</span>
+          <span class="shield-meta">
+            <span class="shield-num">Sila 2 • Rantai</span>
+            <span class="shield-text">Kemanusiaan yang Adil dan Beradab</span>
+          </span>
+        </button>
+
+        <button type="button" class="shield-btn" data-sila="3">
+          <span class="key-hint">3</span>
+          <span class="shield-emoji" aria-hidden="true">🌳</span>
+          <span class="shield-meta">
+            <span class="shield-num">Sila 3 • Pohon Beringin</span>
+            <span class="shield-text">Persatuan Indonesia</span>
+          </span>
+        </button>
+
+        <button type="button" class="shield-btn" data-sila="4">
+          <span class="key-hint">4</span>
+          <span class="shield-emoji" aria-hidden="true">🐂</span>
+          <span class="shield-meta">
+            <span class="shield-num">Sila 4 • Kepala Banteng</span>
+            <span class="shield-text">Kerakyatan yang Dipimpin oleh Hikmat Kebijaksanaan dalam Permusyawaratan/Perwakilan</span>
+          </span>
+        </button>
+
+        <button type="button" class="shield-btn" data-sila="5">
+          <span class="key-hint">5</span>
+          <span class="shield-emoji" aria-hidden="true">🌾</span>
+          <span class="shield-meta">
+            <span class="shield-num">Sila 5 • Padi dan Kapas</span>
+            <span class="shield-text">Keadilan Sosial bagi Seluruh Rakyat Indonesia</span>
+          </span>
+        </button>
+      </div>
+    </section>
+
+    <!-- ==================== HALAMAN GAME OVER ==================== -->
+    <section id="screen-gameover" class="screen" aria-label="Hasil Permainan">
+      <div class="panel gameover-hero">
+        <div id="gameover-badge" class="gameover-badge">🛡️</div>
+        <h2 id="gameover-title" class="gameover-title">Benteng Runtuh!</h2>
+        <p id="gameover-subtitle" class="gameover-subtitle">Tetap semangat belajar nilai-nilai Pancasila.</p>
+        <p id="rank-notice" class="rank-notice hidden"></p>
+
+        <div class="stats-grid">
+          <div class="stat-box">
+            <span class="stat-label">Skor Akhir</span>
+            <strong id="stat-score" class="stat-number">0</strong>
+          </div>
+          <div class="stat-box">
+            <span class="stat-label">Jawaban Benar</span>
+            <strong id="stat-correct" class="stat-number">0</strong>
+          </div>
+          <div class="stat-box">
+            <span class="stat-label">Akurasi</span>
+            <strong id="stat-accuracy" class="stat-number">0%</strong>
+          </div>
+          <div class="stat-box">
+            <span class="stat-label">Level Benteng</span>
+            <strong id="stat-level" class="stat-number">Lv. 1</strong>
+          </div>
+        </div>
+
+        <div class="save-name-row">
+          <input
+            id="gameover-name-input"
+            class="text-input"
+            type="text"
+            maxlength="24"
+            placeholder="Perbarui nama di Papan Skor"
+            autocomplete="off"
+          />
+          <button id="btn-update-name" class="btn-gold-sm" type="button">Simpan Nama</button>
+        </div>
+      </div>
+
+      <div id="wrong-section" class="panel">
+        <h3 class="panel-title">📘 Evaluasi Jawaban Salah (Maks. 5 Soal)</h3>
+        <div id="wrong-list" class="wrong-list"></div>
+      </div>
+
+      <div class="gameover-actions">
+        <button id="btn-play-again" class="btn-primary" type="button">🔄 Main Lagi</button>
+        <button id="btn-back-start" class="btn-secondary" type="button">🏠 Kembali ke Menu</button>
+      </div>
+    </section>
+  </div>
+
+  <!-- ==================== POPUP PENJELASAN (4 DETIK) ==================== -->
+  <div id="feedback-modal" class="feedback-modal" role="dialog" aria-modal="true" aria-labelledby="feedback-title">
+    <div id="feedback-card" class="feedback-card">
+      <div id="feedback-icon" class="feedback-icon" aria-hidden="true">✅</div>
+      <h3 id="feedback-title" class="feedback-title">Benar!</h3>
+      <div id="feedback-sila-badge" class="feedback-sila-badge">⭐ Sila ke-1 • Bintang</div>
+      <p id="feedback-text" class="feedback-text"></p>
+
+      <div class="feedback-progress-wrap">
+        <div class="feedback-track">
+          <div id="feedback-timer-fill" class="feedback-fill"></div>
+        </div>
+        <span id="feedback-timer-text" class="feedback-timer-text">Lanjut otomatis dalam 4 dtk</span>
+      </div>
+
+      <button id="btn-next-question" class="btn-gold-sm" type="button">Lanjut Sekarang →</button>
+    </div>
+  </div>
+
+  <script src="game.js"></script>
+</body>
+</html>

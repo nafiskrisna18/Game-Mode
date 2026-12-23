@@ -1,0 +1,232 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>WORD DEFENDER - Pertahanan Kosakata</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600;700&family=Nunito:wght@600;700;800&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="style.css" />
+</head>
+<body>
+  <div class="bg-effects" aria-hidden="true">
+    <div class="grid-overlay"></div>
+    <div class="stars-layer"></div>
+  </div>
+
+  <!-- ========== HALAMAN START ========== -->
+  <section id="start-screen" class="screen screen-scroll active">
+    <div class="start-wrapper">
+      <header class="hero-header">
+        <div class="hero-top-bar">
+          <span class="badge-edu">SMP / SMK • ENGLISH ARCADE</span>
+          <button id="btn-mute-start" class="icon-btn" type="button" title="Toggle Suara" aria-label="Toggle Suara">🔊</button>
+        </div>
+        <h1 class="game-title">WORD<span>DEFENDER</span></h1>
+        <p class="game-subtitle">Pertahanan Kosakata Bahasa Inggris</p>
+      </header>
+
+      <div class="start-grid">
+        <!-- Panel Pengaturan Main -->
+        <div class="panel setup-panel">
+          <div class="form-group">
+            <label for="player-name" class="group-label">Nama Pemain</label>
+            <input
+              type="text"
+              id="player-name"
+              class="text-input"
+              maxlength="16"
+              placeholder="Masukkan namamu (opsional)"
+              autocomplete="off"
+            />
+          </div>
+
+          <div class="form-group">
+            <span class="group-label">Pilih Kategori Kosakata</span>
+            <div class="choice-grid category-grid">
+              <button type="button" class="choice-btn category-btn selected" data-category="buah-hewan">
+                <span class="choice-icon">🍎</span>
+                <span class="choice-text">Buah &amp; Hewan</span>
+              </button>
+              <button type="button" class="choice-btn category-btn" data-category="sekolah">
+                <span class="choice-icon">📚</span>
+                <span class="choice-text">Benda di Sekolah</span>
+              </button>
+              <button type="button" class="choice-btn category-btn" data-category="verb">
+                <span class="choice-icon">⚡</span>
+                <span class="choice-text">Kata Kerja (Verb)</span>
+              </button>
+              <button type="button" class="choice-btn category-btn" data-category="campuran">
+                <span class="choice-icon">🎲</span>
+                <span class="choice-text">Campuran</span>
+              </button>
+            </div>
+          </div>
+
+          <div class="form-group">
+            <span class="group-label">Pilih Level Kesulitan</span>
+            <div class="choice-grid level-grid">
+              <button type="button" class="choice-btn level-btn selected" data-level="mudah">
+                <span class="choice-text">Mudah</span>
+                <span class="choice-sub">Jatuh lambat</span>
+              </button>
+              <button type="button" class="choice-btn level-btn" data-level="sedang">
+                <span class="choice-text">Sedang</span>
+                <span class="choice-sub">Kecepatan normal</span>
+              </button>
+              <button type="button" class="choice-btn level-btn" data-level="sulit">
+                <span class="choice-text">Sulit</span>
+                <span class="choice-sub">Cepat + banyak kata</span>
+              </button>
+            </div>
+          </div>
+
+          <button id="btn-start" type="button" class="primary-btn pulse-glow">
+            MULAI MAIN 🚀
+          </button>
+
+          <p class="controls-hint">
+            Ketuk tombol jawaban di layar atau tekan tombol keyboard <strong>1</strong> <strong>2</strong> <strong>3</strong> <strong>4</strong>.
+          </p>
+        </div>
+
+        <!-- Panel Leaderboard -->
+        <aside class="panel leaderboard-panel">
+          <div class="panel-header">
+            <h2 class="panel-title">🏆 Top 5 Skor Terbaik</h2>
+            <button id="btn-reset-lb" type="button" class="ghost-btn" title="Hapus skor tersimpan">Reset</button>
+          </div>
+          <div id="leaderboard-list" class="leaderboard-list">
+            <!-- Diisi otomatis oleh game.js -->
+          </div>
+          <div class="mini-rules">
+            <div class="rule-chip"><strong>+100</strong> Benar</div>
+            <div class="rule-chip accent"><strong>+250</strong> Combo x5</div>
+            <div class="rule-chip"><strong>90s</strong> Waktu</div>
+            <div class="rule-chip danger"><strong>3 ❤️</strong> Nyawa</div>
+          </div>
+        </aside>
+      </div>
+    </div>
+  </section>
+
+  <!-- ========== HALAMAN GAMEPLAY ========== -->
+  <section id="game-screen" class="screen game-layout">
+    <header class="hud">
+      <div class="hud-left">
+        <div class="hud-stat">
+          <span class="hud-label">SKOR</span>
+          <span id="hud-score" class="hud-value neon-green">0</span>
+        </div>
+        <div class="hud-stat">
+          <span class="hud-label">NYAWA</span>
+          <div id="hud-lives" class="lives-box" aria-label="Nyawa tersisa">
+            <span class="heart alive">❤️</span>
+            <span class="heart alive">❤️</span>
+            <span class="heart alive">❤️</span>
+          </div>
+        </div>
+      </div>
+
+      <div class="hud-center">
+        <div class="timer-pill" id="timer-pill">
+          <span class="hud-label">WAKTU</span>
+          <span id="hud-timer" class="hud-value neon-yellow">90</span>
+        </div>
+      </div>
+
+      <div class="hud-right">
+        <div class="hud-badges">
+          <span id="hud-combo" class="badge-pill combo-pill">COMBO 0</span>
+          <span id="hud-speed" class="badge-pill speed-pill">SPD 1</span>
+        </div>
+        <div class="hud-actions">
+          <button id="btn-mute-game" class="icon-btn small" type="button" title="Toggle Suara" aria-label="Toggle Suara">🔊</button>
+          <button id="btn-quit-game" class="icon-btn small" type="button" title="Kembali ke Menu" aria-label="Kembali ke Menu">✕</button>
+        </div>
+      </div>
+    </header>
+
+    <div class="arena-meta">
+      <span id="hud-category-label">Kategori: Buah &amp; Hewan</span>
+      <span id="hud-level-label">Level: Mudah</span>
+    </div>
+
+    <main id="arena" class="arena">
+      <canvas id="fx-canvas" class="fx-canvas"></canvas>
+      <div id="words-layer" class="words-layer"></div>
+      <div id="float-layer" class="float-layer"></div>
+      <div id="combo-banner" class="combo-banner" aria-live="polite"></div>
+      <div id="danger-ground" class="danger-ground"></div>
+    </main>
+
+    <footer class="controls-dock">
+      <div class="target-bar">
+        <span>Target aktif:</span>
+        <strong id="target-indicator" class="neon-yellow">-</strong>
+      </div>
+      <div id="options-grid" class="options-grid">
+        <button type="button" class="option-btn" data-index="0">
+          <span class="key-hint">1</span>
+          <span class="opt-text">-</span>
+        </button>
+        <button type="button" class="option-btn" data-index="1">
+          <span class="key-hint">2</span>
+          <span class="opt-text">-</span>
+        </button>
+        <button type="button" class="option-btn" data-index="2">
+          <span class="key-hint">3</span>
+          <span class="opt-text">-</span>
+        </button>
+        <button type="button" class="option-btn" data-index="3">
+          <span class="key-hint">4</span>
+          <span class="opt-text">-</span>
+        </button>
+      </div>
+    </footer>
+  </section>
+
+  <!-- ========== HALAMAN GAME OVER ========== -->
+  <section id="gameover-screen" class="screen screen-scroll">
+    <div class="gameover-card">
+      <div id="go-badge" class="record-badge hidden">★ REKOR BARU TOP 5! ★</div>
+      <h2 id="go-title" class="go-title">GAME OVER</h2>
+      <p id="go-summary-meta" class="go-meta">Kategori • Level</p>
+
+      <div class="stats-grid">
+        <div class="stat-card highlight">
+          <span class="stat-card-label">Skor Akhir</span>
+          <span id="go-score" class="stat-card-value neon-green">0</span>
+        </div>
+        <div class="stat-card">
+          <span class="stat-card-label">Kata Benar</span>
+          <span id="go-correct" class="stat-card-value neon-yellow">0</span>
+        </div>
+        <div class="stat-card">
+          <span class="stat-card-label">Akurasi</span>
+          <span id="go-accuracy" class="stat-card-value">0%</span>
+        </div>
+        <div class="stat-card">
+          <span class="stat-card-label">Combo Terbaik</span>
+          <span id="go-best-combo" class="stat-card-value">0</span>
+        </div>
+      </div>
+
+      <div class="review-box">
+        <h3 class="review-title">📖 Kata yang Perlu Dipelajari</h3>
+        <div id="wrong-list" class="wrong-list">
+          <!-- Diisi otomatis oleh game.js -->
+        </div>
+      </div>
+
+      <div class="go-actions">
+        <button id="btn-play-again" type="button" class="primary-btn">MAIN LAGI 🔄</button>
+        <button id="btn-back-menu" type="button" class="secondary-btn">MENU UTAMA</button>
+      </div>
+    </div>
+  </section>
+
+  <script src="game.js"></script>
+</body>
+</html>
