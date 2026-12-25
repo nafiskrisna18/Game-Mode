@@ -1,0 +1,276 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Petualangan Kata Baku — Jelajah Hutan Kata</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link
+    href="https://fonts.googleapis.com/css2?family=Nunito:wght@600;700;800;900&family=Poppins:wght@600;700;800&display=swap"
+    rel="stylesheet"
+  />
+  <link rel="stylesheet" href="style.css" />
+</head>
+<body class="level-1">
+  <!-- Dekorasi dedaunan hutan latar -->
+  <div class="forest-bg" aria-hidden="true">
+    <div class="canopy canopy-left"></div>
+    <div class="canopy canopy-right"></div>
+    <div class="sunbeam"></div>
+    <div class="tree-silhouette t1"></div>
+    <div class="tree-silhouette t2"></div>
+    <div class="tree-silhouette t3"></div>
+    <div class="tree-silhouette t4"></div>
+  </div>
+
+  <!-- Tombol Musik Global (muncul di semua layar) -->
+  <button
+    id="music-toggle"
+    class="music-btn"
+    type="button"
+    aria-pressed="true"
+    title="Nyalakan atau matikan musik latar"
+  >
+    <span class="music-icon" aria-hidden="true">🎵</span>
+    <span class="music-label">Musik: ON</span>
+  </button>
+
+  <main class="app-shell">
+    <!-- ==================== HALAMAN START ==================== -->
+    <section id="start-screen" class="screen active" aria-label="Halaman Utama">
+      <div class="wood-board start-board">
+        <div class="brand-badge" aria-hidden="true">
+          <svg viewBox="0 0 64 64" class="emblem-svg">
+            <circle cx="32" cy="32" r="28" fill="#1f5a35" stroke="#f6c945" stroke-width="4" />
+            <path d="M32 10 L40 30 L32 54 L24 30 Z" fill="#f6c945" />
+            <path d="M32 10 L32 54 L24 30 Z" fill="#e09f1f" />
+            <path d="M10 32 L30 24 L54 32 L30 40 Z" fill="#7bc96f" opacity="0.9" />
+            <circle cx="32" cy="32" r="5" fill="#fffdf4" stroke="#5d3a1a" stroke-width="2" />
+          </svg>
+        </div>
+
+        <h1 class="game-title">PETUALANGAN KATA BAKU</h1>
+        <p class="game-subtitle">Jelajah Hutan Kata untuk Siswa SMP / SMK</p>
+
+        <div class="player-row">
+          <label for="player-name" class="field-label">Nama Penjelajah</label>
+          <input
+            id="player-name"
+            type="text"
+            maxlength="20"
+            placeholder="Ketik namamu (opsional)..."
+            autocomplete="off"
+          />
+        </div>
+
+        <p class="section-label">Pilih Mode Jelajah</p>
+        <div class="mode-grid" role="radiogroup" aria-label="Pilih mode permainan">
+          <button type="button" class="mode-card selected" data-mode="baku" aria-pressed="true">
+            <span class="mode-emoji" aria-hidden="true">📜</span>
+            <span class="mode-name">Kata Baku</span>
+            <span class="mode-desc">Baku vs Tidak Baku (30 soal)</span>
+          </button>
+          <button type="button" class="mode-card" data-mode="imbuhan" aria-pressed="false">
+            <span class="mode-emoji" aria-hidden="true">🧩</span>
+            <span class="mode-name">Imbuhan</span>
+            <span class="mode-desc">me- / di- / ber- / ter- (14 soal)</span>
+          </button>
+          <button type="button" class="mode-card" data-mode="eyd" aria-pressed="false">
+            <span class="mode-emoji" aria-hidden="true">✍️</span>
+            <span class="mode-name">EYD V</span>
+            <span class="mode-desc">Kapital &amp; tanda baca (14 soal)</span>
+          </button>
+          <button type="button" class="mode-card" data-mode="campuran" aria-pressed="false">
+            <span class="mode-emoji" aria-hidden="true">🗺️</span>
+            <span class="mode-name">Campuran</span>
+            <span class="mode-desc">Semua tantangan (58 soal)</span>
+          </button>
+        </div>
+
+        <button id="btn-start" type="button" class="btn-primary-gold">
+          <span>MULAI PETUALANGAN</span>
+          <span aria-hidden="true">▶</span>
+        </button>
+
+        <p class="hint-keys">
+          Tips: Di laptop/PC bisa pakai tombol angka <strong>1</strong>–<strong>4</strong>
+          &amp; <strong>Enter</strong> untuk lanjut.
+        </p>
+
+        <!-- Papan Skor Top 5 -->
+        <div class="leaderboard-box">
+          <div class="lb-header">
+            <h2>🏆 5 Skor Terbaik</h2>
+            <button id="btn-reset-lb" type="button" class="btn-link-subtle">Reset</button>
+          </div>
+          <ol id="leaderboard-list" class="lb-list"></ol>
+        </div>
+      </div>
+    </section>
+
+    <!-- ==================== HALAMAN GAMEPLAY ==================== -->
+    <section id="game-screen" class="screen" aria-label="Area Permainan">
+      <!-- HUD Atas -->
+      <header class="hud-bar">
+        <button id="btn-exit-menu" type="button" class="hud-btn-menu" title="Kembali ke menu">
+          ← Menu
+        </button>
+
+        <div class="hud-pill hud-level">
+          <span id="hud-level">Lv.1 Hutan Bambu</span>
+          <small id="hud-zone">Zona 1</small>
+        </div>
+
+        <div class="hud-pill hud-score">
+          <span class="coin-dot" aria-hidden="true">★</span>
+          <span id="hud-score">0</span>
+        </div>
+
+        <div id="hud-lives" class="hud-lives" aria-label="Nyawa tersisa 3"></div>
+      </header>
+
+      <!-- Timer Jembatan -->
+      <div class="timer-wrapper">
+        <div class="timer-meta">
+          <span>⏳ Waktu Jembatan Runtuh</span>
+          <strong id="timer-text">10.0 dtk</strong>
+        </div>
+        <div id="timer-track" class="timer-track">
+          <div id="timer-bar" class="timer-bar"></div>
+        </div>
+      </div>
+
+      <!-- Kartu Soal Utama -->
+      <div id="question-card" class="parchment-card">
+        <div class="card-meta">
+          <span id="q-category" class="category-chip">KATA BAKU</span>
+          <span id="q-streak" class="streak-chip hidden">🔥 2x Beruntun</span>
+          <span id="q-number" class="q-num">Soal #1</span>
+        </div>
+
+        <div class="question-body">
+          <p id="q-prompt" class="q-prompt word-mode">Apotik</p>
+          <p id="q-subprompt" class="q-subprompt">Apakah kata ini baku atau tidak baku?</p>
+        </div>
+
+        <div id="answer-grid" class="answer-grid two-cols"></div>
+      </div>
+
+      <!-- Jalur Progress Hutan (10 Langkah ke Harta Karun) -->
+      <div class="trail-panel">
+        <div class="trail-header">
+          <span id="progress-label">Langkah 0 / 10 menuju Harta Karun</span>
+          <span class="level-next-hint" id="level-next-hint">5 benar → Naik Level</span>
+        </div>
+
+        <div class="bridge-stage">
+          <div class="bridge-rail">
+            <div id="track-planks" class="track-planks"></div>
+
+            <!-- Karakter Penjelajah SVG -->
+            <div id="explorer-char" class="explorer-char" style="--step: 0;" aria-hidden="true">
+              <svg viewBox="0 0 64 76" class="explorer-svg">
+                <!-- Ransel -->
+                <rect x="11" y="34" width="16" height="20" rx="5" fill="#7c4d25" stroke="#3f250e" stroke-width="2.5" />
+                <!-- Kaki -->
+                <rect x="24" y="54" width="8" height="14" rx="3" fill="#4b2e19" class="leg leg-left" />
+                <rect x="35" y="54" width="8" height="14" rx="3" fill="#4b2e19" class="leg leg-right" />
+                <!-- Sepatu -->
+                <ellipse cx="29" cy="69" rx="6" ry="3.5" fill="#2d1a0d" />
+                <ellipse cx="40" cy="69" rx="6" ry="3.5" fill="#2d1a0d" />
+                <!-- Badan / Rompi -->
+                <rect x="20" y="32" width="26" height="26" rx="8" fill="#2e7d47" stroke="#184726" stroke-width="2.5" />
+                <rect x="29" y="33" width="8" height="23" fill="#e9d29f" />
+                <!-- Syal emas -->
+                <path d="M22 33 Q33 41 44 33" fill="none" stroke="#f6c945" stroke-width="5" stroke-linecap="round" />
+                <!-- Kepala -->
+                <circle cx="33" cy="21" r="12" fill="#f6cfa7" stroke="#5d3a1a" stroke-width="2" />
+                <!-- Mata & Senyum -->
+                <circle cx="29.5" cy="21" r="2" fill="#2a1c0e" />
+                <circle cx="37.5" cy="21" r="2" fill="#2a1c0e" />
+                <path d="M29 26 Q33.5 30 38 26" fill="none" stroke="#5d3a1a" stroke-width="2" stroke-linecap="round" />
+                <!-- Topi Penjelajah -->
+                <ellipse cx="33" cy="13" rx="18" ry="5" fill="#a46a34" stroke="#4b2e19" stroke-width="2" />
+                <path d="M21 13 C22 2, 44 2, 45 13 Z" fill="#b8783a" stroke="#4b2e19" stroke-width="2" />
+                <rect x="22" y="10" width="22" height="3.5" fill="#1f5a35" />
+              </svg>
+            </div>
+
+            <!-- Peti Harta Karun SVG -->
+            <div id="treasure-chest" class="treasure-chest" aria-label="Peti Harta Karun">
+              <svg viewBox="0 0 64 56" class="chest-svg">
+                <rect x="8" y="24" width="48" height="26" rx="5" fill="#7c4d25" stroke="#3e240e" stroke-width="3" />
+                <path class="chest-lid" d="M6 24 C6 10, 58 10, 58 24 Z" fill="#9a612d" stroke="#3e240e" stroke-width="3" />
+                <rect x="6" y="22" width="52" height="6" fill="#f6c945" stroke="#8b5a00" stroke-width="1.5" />
+                <rect x="27" y="20" width="10" height="12" rx="2" fill="#f6c945" stroke="#8b5a00" stroke-width="2" />
+                <circle cx="32" cy="26" r="2" fill="#3e240e" />
+              </svg>
+            </div>
+          </div>
+          <div class="bridge-river" aria-hidden="true"></div>
+        </div>
+      </div>
+
+      <!-- Popup Penjelasan Belajar (4 Detik) -->
+      <div id="feedback-overlay" class="feedback-overlay hidden" role="dialog" aria-modal="true" aria-labelledby="fb-title">
+        <div id="feedback-card" class="feedback-card">
+          <div id="fb-badge" class="fb-badge">BENAR</div>
+          <h3 id="fb-title" class="fb-title">Hebat! +100 Poin</h3>
+          <div id="fb-bonus" class="fb-bonus hidden"></div>
+          <p id="fb-explanation" class="fb-explanation"></p>
+          <div class="fb-progress-track">
+            <div id="fb-progress-bar" class="fb-progress-bar"></div>
+          </div>
+          <button id="btn-next-q" type="button" class="btn-next-q">Lanjut Sekarang →</button>
+        </div>
+      </div>
+    </section>
+
+    <!-- ==================== HALAMAN GAME OVER ==================== -->
+    <section id="gameover-screen" class="screen" aria-label="Hasil Akhir">
+      <div class="wood-board gameover-board">
+        <div class="go-trophy" aria-hidden="true">🏁</div>
+        <h2 id="go-title" class="go-title">Petualangan Selesai!</h2>
+        <p id="go-subtitle" class="go-subtitle">Kerja bagus, terus asah kemampuan bahasamu.</p>
+
+        <div class="stats-grid">
+          <div class="stat-box gold">
+            <span class="stat-label">Skor Akhir</span>
+            <strong id="go-score" class="stat-value">0</strong>
+          </div>
+          <div class="stat-box">
+            <span class="stat-label">Jawaban Benar</span>
+            <strong id="go-correct" class="stat-value">0 / 0</strong>
+          </div>
+          <div class="stat-box">
+            <span class="stat-label">Akurasi</span>
+            <strong id="go-accuracy" class="stat-value">0%</strong>
+          </div>
+          <div class="stat-box">
+            <span class="stat-label">Level Tertinggi</span>
+            <strong id="go-max-level" class="stat-value stat-small">Lv.1</strong>
+          </div>
+        </div>
+
+        <div class="review-box">
+          <h3>📖 Evaluasi Soal yang Salah (maks. 5)</h3>
+          <div id="wrong-list" class="wrong-list"></div>
+        </div>
+
+        <div class="go-actions">
+          <button id="btn-play-again" type="button" class="btn-primary-gold">
+            <span>MAIN LAGI</span>
+            <span aria-hidden="true">↻</span>
+          </button>
+          <button id="btn-back-menu" type="button" class="btn-secondary-wood">
+            Kembali ke Menu
+          </button>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <script src="game.js" defer></script>
+</body>
+</html>

@@ -1,0 +1,236 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>PETUALANGAN LISTRIK - Nyalakan Kota Lagi</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link
+    href="https://fonts.googleapis.com/css2?family=Nunito:wght@600;700;800;900&family=Poppins:wght@500;600;700;800&display=swap"
+    rel="stylesheet"
+  />
+  <link rel="stylesheet" href="style.css" />
+</head>
+<body>
+  <div class="app-shell">
+    <!-- ==================== HALAMAN START ==================== -->
+    <section id="start-screen" class="screen active" aria-label="Halaman Utama">
+      <div class="start-hero">
+        <div class="mini-skyline" aria-hidden="true">
+          <span style="height: 36px"></span>
+          <span style="height: 54px" class="glow-y"></span>
+          <span style="height: 44px"></span>
+          <span style="height: 68px" class="glow-c"></span>
+          <span style="height: 48px" class="glow-y"></span>
+          <span style="height: 60px"></span>
+          <span style="height: 40px" class="glow-c"></span>
+        </div>
+        <div class="badge-tag">Fisika SMP/SMK • Kelas 9–10</div>
+        <h1 class="game-title">
+          <span class="bolt">⚡</span> PETUALANGAN LISTRIK
+        </h1>
+        <p class="game-subtitle">Nyalakan Kota Lagi!</p>
+        <p class="hero-desc">
+          Jadilah teknisi listrik kota. Jawab setiap misi dalam
+          <strong>15 detik</strong> sebelum baterai habis dan terangi seluruh gedung!
+        </p>
+      </div>
+
+      <div class="card start-card">
+        <label class="input-label" for="player-name">Nama Teknisi</label>
+        <input
+          type="text"
+          id="player-name"
+          class="name-input"
+          placeholder="Contoh: Bima"
+          maxlength="16"
+          autocomplete="off"
+        />
+
+        <div class="section-label">Pilih Mode Misi</div>
+        <div id="mode-grid" class="mode-grid" role="radiogroup" aria-label="Mode Permainan">
+          <button type="button" class="mode-card selected" data-mode="ohm" role="radio" aria-checked="true">
+            <span class="mode-icon">Ω</span>
+            <span class="mode-name">Hukum Ohm</span>
+            <span class="mode-desc">V = I × R, I = V / R, R = V / I</span>
+          </button>
+          <button type="button" class="mode-card" data-mode="rangkaian" role="radio" aria-checked="false">
+            <span class="mode-icon">🔌</span>
+            <span class="mode-name">Rangkaian</span>
+            <span class="mode-desc">Seri, paralel & hambatan total</span>
+          </button>
+          <button type="button" class="mode-card" data-mode="hemat" role="radio" aria-checked="false">
+            <span class="mode-icon">💡</span>
+            <span class="mode-name">Hemat Energi</span>
+            <span class="mode-desc">Alat, daya & kebiasaan hemat</span>
+          </button>
+          <button type="button" class="mode-card" data-mode="campuran" role="radio" aria-checked="false">
+            <span class="mode-icon">⚡</span>
+            <span class="mode-name">Campuran</span>
+            <span class="mode-desc">20 soal acak semua topik</span>
+          </button>
+        </div>
+
+        <div class="start-actions">
+          <button type="button" id="btn-start" class="btn-primary">
+            ⚡ MULAI MISI
+          </button>
+          <button type="button" id="btn-music-start" class="btn-secondary" aria-pressed="true">
+            🎵 Musik: ON
+          </button>
+        </div>
+        <p class="controls-hint">
+          Tips: Sentuh jawaban di HP atau tekan tombol <strong>1–4</strong> di keyboard laptop.
+        </p>
+      </div>
+
+      <!-- LEADERBOARD TOP 5 -->
+      <div class="card leaderboard-card">
+        <div class="leaderboard-head">
+          <h2>🏆 5 Skor Terbaik</h2>
+          <span class="lb-sub">Tersimpan otomatis</span>
+        </div>
+        <div id="leaderboard-list" class="leaderboard-list"></div>
+      </div>
+    </section>
+
+    <!-- ==================== HALAMAN GAMEPLAY ==================== -->
+    <section id="game-screen" class="screen" aria-label="Area Bermain">
+      <!-- HUD Atas -->
+      <header class="hud-bar">
+        <div class="hud-group">
+          <div class="score-pill">
+            <span class="hud-label">SKOR</span>
+            <span id="hud-score" class="hud-value">0</span>
+          </div>
+          <div class="lives-pill" id="hud-lives" aria-label="Sisa baterai nyawa"></div>
+        </div>
+        <div class="hud-actions">
+          <button type="button" id="btn-music-game" class="icon-btn" title="Musik ON/OFF" aria-label="Toggle Musik">
+            🔊
+          </button>
+          <button type="button" id="btn-exit" class="icon-btn exit-btn" title="Kembali ke Menu" aria-label="Keluar ke Menu">
+            ✕
+          </button>
+        </div>
+      </header>
+
+      <!-- VISUAL KOTA MALAM (10 GEDUNG) -->
+      <div id="city-viewport" class="city-viewport level-1 brightness-0">
+        <div class="sky-stars" aria-hidden="true"></div>
+        <div class="sky-moon" aria-hidden="true"></div>
+        <div class="aurora-beams" aria-hidden="true">
+          <span></span><span></span><span></span>
+        </div>
+
+        <div class="city-top-info">
+          <span id="city-level-badge" class="city-level-badge">Lv. 1 • Desa Gelap</span>
+          <span id="city-status-hint" class="city-status-hint">0/10 gedung aktif</span>
+        </div>
+
+        <div id="city-buildings" class="city-buildings" aria-label="Visual 10 gedung kota"></div>
+        <div class="city-ground"></div>
+
+        <div class="city-progress-wrap">
+          <div class="city-progress-track">
+            <div id="city-progress-fill" class="city-progress-fill"></div>
+          </div>
+          <span id="city-progress-text" class="city-progress-text">Progress Kota: 0 / 10</span>
+        </div>
+      </div>
+
+      <!-- TIMER 15 DETIK -->
+      <div id="timer-wrap" class="timer-wrap">
+        <div class="timer-meta">
+          <span>🔋 Daya Timer</span>
+          <span id="timer-text" class="timer-text">15 dtk</span>
+        </div>
+        <div class="timer-track">
+          <div id="timer-bar-fill" class="timer-bar-fill"></div>
+        </div>
+      </div>
+
+      <!-- KARTU MISI / SOAL -->
+      <main id="question-card" class="card question-card">
+        <div class="question-meta">
+          <span id="q-counter" class="q-badge">Soal 1 / 16</span>
+          <span id="q-category" class="q-badge category-badge">Hukum Ohm</span>
+        </div>
+
+        <h2 id="q-text" class="q-text">Memuat misi...</h2>
+        <div id="q-formula" class="formula-box">V = 12 V | R = 4 Ω | I = ?</div>
+
+        <div id="answers-grid" class="answers-grid"></div>
+      </main>
+    </section>
+
+    <!-- ==================== HALAMAN GAME OVER ==================== -->
+    <section id="gameover-screen" class="screen" aria-label="Hasil Permainan">
+      <div class="card gameover-card">
+        <div id="gameover-icon" class="go-icon">⚡</div>
+        <h2 id="gameover-title" class="go-title">Misi Selesai!</h2>
+        <p id="gameover-subtitle" class="go-subtitle">Ringkasan performa teknisi</p>
+        <div id="go-lb-notice" class="lb-notice hidden">🎉 Skor kamu masuk 5 Besar Leaderboard!</div>
+
+        <div class="stats-grid">
+          <div class="stat-box">
+            <span class="stat-label">Skor Akhir</span>
+            <span id="go-score" class="stat-value yellow">0</span>
+          </div>
+          <div class="stat-box">
+            <span class="stat-label">Benar</span>
+            <span id="go-correct" class="stat-value cyan">0 / 0</span>
+          </div>
+          <div class="stat-box">
+            <span class="stat-label">Akurasi</span>
+            <span id="go-accuracy" class="stat-value">0%</span>
+          </div>
+          <div class="stat-box">
+            <span class="stat-label">Level Kota</span>
+            <span id="go-level" class="stat-value small-val">Desa Gelap</span>
+          </div>
+        </div>
+
+        <div class="wrong-review-section">
+          <h3 id="wrong-review-title">📚 Evaluasi Soal yang Salah</h3>
+          <div id="wrong-review-list" class="wrong-review-list"></div>
+        </div>
+
+        <div class="go-actions">
+          <button type="button" id="btn-replay" class="btn-primary">🔁 Main Lagi</button>
+          <button type="button" id="btn-home" class="btn-secondary">🏠 Pilih Mode</button>
+        </div>
+      </div>
+    </section>
+  </div>
+
+  <!-- ==================== POPUP PENJELASAN (4 DETIK) ==================== -->
+  <div id="feedback-overlay" class="feedback-overlay hidden" role="dialog" aria-modal="true" aria-labelledby="feedback-title">
+    <div id="feedback-card" class="feedback-card">
+      <div class="feedback-header">
+        <span id="feedback-icon" class="feedback-icon">✅</span>
+        <div>
+          <h3 id="feedback-title">Benar!</h3>
+          <span id="feedback-points" class="feedback-points">+100 Poin • 1 Gedung Menyala</span>
+        </div>
+      </div>
+
+      <div id="feedback-correct-row" class="feedback-correct-row">
+        Jawaban benar: <strong id="feedback-correct-ans">3 A</strong>
+      </div>
+
+      <p id="feedback-explanation" class="feedback-explanation"></p>
+
+      <div class="feedback-footer">
+        <div class="feedback-timer-track">
+          <div id="feedback-timer-fill" class="feedback-timer-fill"></div>
+        </div>
+        <button type="button" id="btn-next-now" class="btn-next-now">Lanjut Sekarang →</button>
+      </div>
+    </div>
+  </div>
+
+  <script src="game.js"></script>
+</body>
+</html>
