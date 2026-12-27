@@ -1,0 +1,237 @@
+<!DOCTYPE html>
+<html lang="id" data-theme="light">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+  <title>Snake Matematika</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <div class="app-container">
+    <!-- Bar Atas Global: Logo + Suara + Tema -->
+    <header class="top-bar">
+      <div class="brand">
+        <span class="brand-icon" aria-hidden="true">🐍</span>
+        <div class="brand-text">
+          <span class="brand-title">Snake</span>
+          <span class="brand-accent">Matematika</span>
+        </div>
+      </div>
+      <div class="top-actions">
+        <button id="soundToggleBtn" class="icon-btn" type="button" aria-label="Matikan atau nyalakan suara" title="Suara On/Off">
+          <span id="soundIcon">🔊</span>
+          <span id="soundLabel" class="btn-label-sm">On</span>
+        </button>
+        <button id="themeToggleBtn" class="icon-btn" type="button" aria-label="Ganti mode terang atau gelap" title="Mode Gelap/Terang">
+          <span id="themeIcon">🌙</span>
+        </button>
+      </div>
+    </header>
+
+    <!-- LAYAR MENU AWAL -->
+    <section id="menuScreen" class="screen card">
+      <div class="hero">
+        <div class="hero-snake" aria-hidden="true">
+          <span class="hero-badge">7 × 8 = ?</span>
+          <span class="hero-emoji">🐍🍎</span>
+        </div>
+        <h1>Ayo Main &amp; Hitung!</h1>
+        <p class="hero-desc">Gerakkan ular hijau untuk memakan apel dengan jawaban yang tepat. Hati-hati, warna ketiga apel sama!</p>
+      </div>
+
+      <!-- Pilihan Tingkat -->
+      <div class="option-group">
+        <label class="option-label">Pilih Tingkat Sekolah</label>
+        <div class="level-grid">
+          <button type="button" class="select-card tingkat-btn active" data-tingkat="SD">
+            <span class="level-name">SD</span>
+            <span class="level-sub">+, − (1–20), × (1–10)</span>
+            <span class="level-hs">Rekor: <strong id="hsSD">0</strong></span>
+          </button>
+          <button type="button" class="select-card tingkat-btn" data-tingkat="SMP">
+            <span class="level-name">SMP</span>
+            <span class="level-sub">× ÷ ≤100, Negatif, x²</span>
+            <span class="level-hs">Rekor: <strong id="hsSMP">0</strong></span>
+          </button>
+          <button type="button" class="select-card tingkat-btn" data-tingkat="SMK">
+            <span class="level-name">SMK</span>
+            <span class="level-sub">Campuran, %, Soal Cerita</span>
+            <span class="level-hs">Rekor: <strong id="hsSMK">0</strong></span>
+          </button>
+        </div>
+      </div>
+
+      <!-- Pilihan Operasi -->
+      <div class="option-group">
+        <label class="option-label">Pilih Operasi Hitung</label>
+        <div class="operasi-grid">
+          <button type="button" class="chip-btn operasi-btn active" data-operasi="Campuran">Campuran</button>
+          <button type="button" class="chip-btn operasi-btn" data-operasi="Penjumlahan">Penjumlahan (+)</button>
+          <button type="button" class="chip-btn operasi-btn" data-operasi="Pengurangan">Pengurangan (−)</button>
+          <button type="button" class="chip-btn operasi-btn" data-operasi="Perkalian">Perkalian (×)</button>
+          <button type="button" class="chip-btn operasi-btn" data-operasi="Pembagian">Pembagian (÷)</button>
+        </div>
+      </div>
+
+      <!-- Opsi Timer -->
+      <div class="toggle-row">
+        <div class="toggle-info">
+          <span class="toggle-title">Matikan Timer (Mode Santai)</span>
+          <span class="toggle-sub">Default aktif: 15 detik per soal</span>
+        </div>
+        <label class="switch" aria-label="Matikan Timer">
+          <input type="checkbox" id="timerToggle">
+          <span class="slider"></span>
+        </label>
+      </div>
+
+      <button id="startBtn" type="button" class="primary-btn">
+        MULAI MAIN
+      </button>
+
+      <p class="controls-hint">
+        Laptop: Panah / WASD &bull; Spasi untuk Pause<br>
+        HP: Swipe di arena atau tombol arah di layar
+      </p>
+    </section>
+
+    <!-- LAYAR PERMAINAN -->
+    <section id="gameScreen" class="screen hidden">
+      <!-- Bar Kontrol Permainan -->
+      <div class="game-controls-bar">
+        <button id="backMenuBtn" type="button" class="mini-btn" title="Kembali ke Menu">← Menu</button>
+        <div class="mode-badges">
+          <span id="hudTingkat" class="badge badge-primary">SD</span>
+          <span id="hudOperasi" class="badge">Campuran</span>
+        </div>
+        <button id="pauseBtn" type="button" class="mini-btn mini-btn-accent" title="Pause (Spasi)">⏸ Pause</button>
+      </div>
+
+      <!-- Panel Statistik -->
+      <div class="stats-grid card-compact">
+        <div class="stat-item">
+          <span class="stat-label">Skor</span>
+          <span id="statScore" class="stat-value">0</span>
+        </div>
+        <div class="stat-item">
+          <span class="stat-label">Terbaik</span>
+          <span id="statHighScore" class="stat-value highlight">0</span>
+        </div>
+        <div class="stat-item">
+          <span class="stat-label">Level</span>
+          <span id="statLevel" class="stat-value">1</span>
+        </div>
+        <div class="stat-item">
+          <span class="stat-label">Benar</span>
+          <span id="statCorrect" class="stat-value text-green">0</span>
+        </div>
+        <div class="stat-item">
+          <span class="stat-label">Salah</span>
+          <span id="statWrong" class="stat-value text-red">0</span>
+        </div>
+        <div class="stat-item stat-hearts">
+          <span class="stat-label">Nyawa</span>
+          <div id="heartsDisplay" class="hearts" aria-label="3 nyawa">❤️❤️❤️</div>
+        </div>
+      </div>
+
+      <!-- Soal Matematika + Timer -->
+      <div class="question-card card-compact">
+        <div class="question-header">
+          <span class="question-tag">Jawab Soal Ini</span>
+          <span id="timerText" class="timer-text">15 dtk</span>
+        </div>
+        <div id="questionText" class="question-text">7 × 8 = ?</div>
+        <div id="timerContainer" class="timer-track" aria-hidden="true">
+          <div id="timerBar" class="timer-fill"></div>
+        </div>
+      </div>
+
+      <!-- Arena Grid 20x20 -->
+      <div id="arenaWrapper" class="arena-wrapper">
+        <canvas id="gameCanvas" width="400" height="400" aria-label="Arena Snake Matematika 20x20"></canvas>
+
+        <!-- Notifikasi Benar / Salah / Level Up -->
+        <div id="feedbackToast" class="feedback-toast hidden" role="status" aria-live="polite"></div>
+
+        <!-- Overlay Pause -->
+        <div id="pauseOverlay" class="overlay hidden">
+          <div class="overlay-box">
+            <h2>Permainan Dijeda</h2>
+            <p>Tarik napas dulu, lanjut saat sudah siap!</p>
+            <div class="overlay-actions">
+              <button id="resumeBtn" type="button" class="primary-btn">LANJUTKAN</button>
+              <button id="restartFromPauseBtn" type="button" class="secondary-btn">ULANGI</button>
+              <button id="menuFromPauseBtn" type="button" class="ghost-btn">KEMBALI KE MENU</button>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Tombol Arah di Layar (Mobile & Klik) -->
+      <div class="dpad-container" aria-label="Kontrol arah ular">
+        <div class="dpad">
+          <button type="button" class="dpad-btn dpad-up" data-dir="UP" aria-label="Atas">▲</button>
+          <button type="button" class="dpad-btn dpad-left" data-dir="LEFT" aria-label="Kiri">◀</button>
+          <div class="dpad-center" aria-hidden="true"></div>
+          <button type="button" class="dpad-btn dpad-right" data-dir="RIGHT" aria-label="Kanan">▶</button>
+          <button type="button" class="dpad-btn dpad-down" data-dir="DOWN" aria-label="Bawah">▼</button>
+        </div>
+      </div>
+    </section>
+
+    <!-- LAYAR GAME OVER -->
+    <section id="gameOverScreen" class="screen card hidden">
+      <div class="go-header">
+        <div class="go-emoji" aria-hidden="true">🏁</div>
+        <h2>Game Over!</h2>
+        <p id="goReason" class="go-reason">Nyawa habis!</p>
+        <div id="newRecordBadge" class="record-badge hidden">🏆 Rekor Baru!</div>
+      </div>
+
+      <div class="go-stats">
+        <div class="go-stat-box go-stat-main">
+          <span class="go-stat-label">Skor Akhir</span>
+          <strong id="goScore" class="go-stat-num">0</strong>
+        </div>
+        <div class="go-stat-box">
+          <span class="go-stat-label">Benar</span>
+          <strong id="goCorrect" class="go-stat-num text-green">0</strong>
+        </div>
+        <div class="go-stat-box">
+          <span class="go-stat-label">Salah</span>
+          <strong id="goWrong" class="go-stat-num text-red">0</strong>
+        </div>
+        <div class="go-stat-box">
+          <span class="go-stat-label">Akurasi</span>
+          <strong id="goAccuracy" class="go-stat-num">0%</strong>
+        </div>
+        <div class="go-stat-box">
+          <span class="go-stat-label">Level Tercapai</span>
+          <strong id="goLevel" class="go-stat-num">1</strong>
+        </div>
+        <div class="go-stat-box">
+          <span class="go-stat-label">Rekor (<span id="goTingkatLabel">SD</span>)</span>
+          <strong id="goHighScore" class="go-stat-num highlight">0</strong>
+        </div>
+      </div>
+
+      <!-- Evaluasi Soal yang Salah -->
+      <div class="review-section">
+        <h3>Daftar Soal untuk Dipelajari</h3>
+        <div id="wrongReviewList" class="wrong-list"></div>
+      </div>
+
+      <div class="go-actions">
+        <button id="playAgainBtn" type="button" class="primary-btn">MAIN LAGI</button>
+        <button id="backToMenuBtn" type="button" class="secondary-btn">KEMBALI KE MENU</button>
+      </div>
+    </section>
+  </div>
+
+  <script src="script.js"></script>
+</body>
+</html>

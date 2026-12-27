@@ -1,0 +1,501 @@
+<!DOCTYPE html>
+<html lang="id" data-theme="light">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>Tebak Angka</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="style.css" />
+</head>
+<body>
+  <canvas id="confetti-canvas" aria-hidden="true"></canvas>
+
+  <div class="app-shell">
+    <!-- Top Header -->
+    <header class="app-header">
+      <div class="brand">
+        <span class="brand-badge" aria-hidden="true">?</span>
+        <div>
+          <h1 class="brand-title">Tebak Angka</h1>
+          <p class="brand-sub">Uji intuisi &amp; logikamu</p>
+        </div>
+      </div>
+
+      <div class="header-actions">
+        <button type="button" id="btn-sound" class="icon-btn" aria-label="Toggle suara" title="Suara On/Off">
+          <span id="sound-icon" aria-hidden="true">🔊</span>
+          <span id="sound-label" class="btn-text-sm">Suara On</span>
+        </button>
+        <button type="button" id="btn-theme" class="icon-btn" aria-label="Toggle mode gelap atau terang" title="Mode Gelap/Terang">
+          <span id="theme-icon" aria-hidden="true">🌙</span>
+          <span id="theme-label" class="btn-text-sm">Gelap</span>
+        </button>
+      </div>
+    </header>
+
+    <!-- Main Content Screens -->
+    <main class="card-container">
+      <!-- ==================== SCREEN: START ==================== -->
+      <section id="screen-start" class="screen active" aria-label="Menu Utama">
+        <!-- Mode Selection -->
+        <div class="section-block">
+          <p class="section-label">Pilih Mode Permainan</p>
+          <div class="mode-tabs" role="tablist" aria-label="Mode permainan">
+            <button type="button" class="mode-tab active" role="tab" aria-selected="true" data-mode="solo">
+              <span class="mode-emoji" aria-hidden="true">🎯</span>
+              <span>Solo</span>
+            </button>
+            <button type="button" class="mode-tab" role="tab" aria-selected="false" data-mode="timeAttack">
+              <span class="mode-emoji" aria-hidden="true">⏱️</span>
+              <span>Waktu</span>
+            </button>
+            <button type="button" class="mode-tab" role="tab" aria-selected="false" data-mode="twoPlayer">
+              <span class="mode-emoji" aria-hidden="true">👥</span>
+              <span>2 Pemain</span>
+            </button>
+          </div>
+          <p id="mode-description" class="mode-desc">
+            Lawan komputer dan tebak angka rahasia sebelum kesempatanmu habis.
+          </p>
+        </div>
+
+        <!-- Difficulty Selection (Solo & Time Attack) -->
+        <div id="difficulty-panel" class="section-block">
+          <p class="section-label">Tingkat Kesulitan</p>
+          <div class="difficulty-grid">
+            <button type="button" class="diff-card" data-diff="mudah">
+              <div class="diff-top">
+                <span class="diff-name">Mudah</span>
+                <span class="diff-badge easy">1–50</span>
+              </div>
+              <p class="diff-meta">10 kesempatan • Panas-Dingin</p>
+              <p class="diff-best">Rekor: <strong id="best-mudah">0</strong></p>
+            </button>
+
+            <button type="button" class="diff-card active" data-diff="sedang">
+              <div class="diff-top">
+                <span class="diff-name">Sedang</span>
+                <span class="diff-badge medium">1–100</span>
+              </div>
+              <p class="diff-meta">7 kesempatan • Panas-Dingin</p>
+              <p class="diff-best">Rekor: <strong id="best-sedang">0</strong></p>
+            </button>
+
+            <button type="button" class="diff-card" data-diff="sulit">
+              <div class="diff-top">
+                <span class="diff-name">Sulit</span>
+                <span class="diff-badge hard">1–500</span>
+              </div>
+              <p class="diff-meta">9 kesempatan • Panas-Dingin</p>
+              <p class="diff-best">Rekor: <strong id="best-sulit">0</strong></p>
+            </button>
+
+            <button type="button" class="diff-card" data-diff="mustahil">
+              <div class="diff-top">
+                <span class="diff-name">Mustahil</span>
+                <span class="diff-badge impossible">1–1000</span>
+              </div>
+              <p class="diff-meta">10 kesempatan • Tanpa Panas-Dingin</p>
+              <p class="diff-best">Rekor: <strong id="best-mustahil">0</strong></p>
+            </button>
+          </div>
+          <div id="time-attack-best-row" class="ta-best-row hidden">
+            <span>Rekor Tantangan Waktu:</span>
+            <strong id="best-timeAttack">0 angka</strong>
+          </div>
+        </div>
+
+        <!-- Two Player Names Panel -->
+        <div id="two-player-panel" class="section-block hidden">
+          <p class="section-label">Nama Pemain (Bergantian di 1 HP)</p>
+          <div class="player-name-grid">
+            <label class="input-group">
+              <span>Pemain 1</span>
+              <input type="text" id="p1-name" maxlength="16" value="Pemain 1" placeholder="Nama Pemain 1" />
+            </label>
+            <label class="input-group">
+              <span>Pemain 2</span>
+              <input type="text" id="p2-name" maxlength="16" value="Pemain 2" placeholder="Nama Pemain 2" />
+            </label>
+          </div>
+          <p class="hint-note">
+            Pemain 1 mengatur angka rahasia dan rentangnya secara diam-diam, lalu HP diberikan ke Pemain 2. Setelah selesai, peran bergantian!
+          </p>
+        </div>
+
+        <!-- Start Action -->
+        <button type="button" id="btn-start-game" class="btn-primary btn-lg btn-block">
+          MULAI MAIN
+        </button>
+
+        <!-- Stats Summary -->
+        <div class="stats-box">
+          <div class="stats-header">
+            <span class="stats-title">Statistik Pemain</span>
+            <button type="button" id="btn-reset-stats" class="link-danger">Reset Statistik</button>
+          </div>
+          <div class="stats-grid">
+            <div class="stat-item">
+              <span class="stat-value" id="stat-played">0</span>
+              <span class="stat-label">Total Main</span>
+            </div>
+            <div class="stat-item">
+              <span class="stat-value" id="stat-wins">0</span>
+              <span class="stat-label">Total Menang</span>
+            </div>
+            <div class="stat-item">
+              <span class="stat-value" id="stat-fastest">-</span>
+              <span class="stat-label">Tebakan Tercepat</span>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- ==================== SCREEN: 2P SETUP ==================== -->
+      <section id="screen-2p-setup" class="screen" aria-label="Pengaturan Angka Rahasia 2 Pemain">
+        <div class="screen-top-row">
+          <button type="button" id="btn-2p-cancel-setup" class="btn-ghost btn-sm">← Menu</button>
+          <span class="pill-badge" id="p2-setup-round-pill">Babak 1</span>
+        </div>
+
+        <div class="centered-heading">
+          <h2 id="p2-setup-title">Pemain 1: Atur Angka Rahasia</h2>
+          <p id="p2-setup-subtitle" class="muted">
+            Pastikan lawan tidak melihat layar saat kamu memasukkan angka!
+          </p>
+        </div>
+
+        <div class="section-block">
+          <p class="section-label">Pilih Cepat Rentang</p>
+          <div class="preset-chips">
+            <button type="button" class="chip-btn" data-min="1" data-max="50">1–50</button>
+            <button type="button" class="chip-btn active" data-min="1" data-max="100">1–100</button>
+            <button type="button" class="chip-btn" data-min="1" data-max="500">1–500</button>
+            <button type="button" class="chip-btn" data-min="1" data-max="1000">1–1000</button>
+          </div>
+        </div>
+
+        <div class="range-setup-grid">
+          <label class="input-group">
+            <span>Batas Bawah</span>
+            <input type="number" id="p2-min-input" min="0" max="9998" value="1" inputmode="numeric" />
+          </label>
+          <label class="input-group">
+            <span>Batas Atas</span>
+            <input type="number" id="p2-max-input" min="1" max="9999" value="100" inputmode="numeric" />
+          </label>
+        </div>
+
+        <div class="secret-input-wrap">
+          <label class="section-label" for="p2-secret-input">Angka Rahasia (tersembunyi)</label>
+          <div class="secret-field">
+            <input
+              type="password"
+              id="p2-secret-input"
+              class="big-number-input"
+              placeholder="••••"
+              autocomplete="off"
+              inputmode="numeric"
+            />
+            <button type="button" id="btn-toggle-secret" class="eye-btn" aria-label="Tampilkan atau sembunyikan angka rahasia">
+              👁️
+            </button>
+          </div>
+        </div>
+
+        <div id="p2-setup-error" class="feedback-banner warning hidden" role="alert"></div>
+
+        <button type="button" id="btn-2p-confirm-secret" class="btn-primary btn-lg btn-block">
+          SIMPAN &amp; BERIKAN HP
+        </button>
+
+        <!-- Mobile Keypad for 2P Secret Input -->
+        <div class="keypad" data-target="p2-secret" aria-label="Keypad angka rahasia">
+          <button type="button" class="key-btn" data-key="1">1</button>
+          <button type="button" class="key-btn" data-key="2">2</button>
+          <button type="button" class="key-btn" data-key="3">3</button>
+          <button type="button" class="key-btn" data-key="4">4</button>
+          <button type="button" class="key-btn" data-key="5">5</button>
+          <button type="button" class="key-btn" data-key="6">6</button>
+          <button type="button" class="key-btn" data-key="7">7</button>
+          <button type="button" class="key-btn" data-key="8">8</button>
+          <button type="button" class="key-btn" data-key="9">9</button>
+          <button type="button" class="key-btn key-del" data-key="del">Hapus</button>
+          <button type="button" class="key-btn" data-key="0">0</button>
+          <button type="button" class="key-btn key-submit" data-key="submit">Simpan</button>
+        </div>
+      </section>
+
+      <!-- ==================== SCREEN: 2P HANDOFF ==================== -->
+      <section id="screen-2p-handoff" class="screen" aria-label="Ganti Giliran Pemain">
+        <div class="handoff-box">
+          <div class="handoff-icon" aria-hidden="true">🤝📱</div>
+          <h2 id="handoff-title">Berikan HP ke Pemain 2!</h2>
+          <p id="handoff-desc" class="muted">
+            Angka rahasia sudah dikunci aman. Tekan tombol di bawah jika kamu sudah siap menebak!
+          </p>
+          <p class="handoff-range-pill" id="handoff-range-info">Rentang: 1 – 100</p>
+          <button type="button" id="btn-2p-ready" class="btn-primary btn-lg btn-block">
+            SAYA SIAP!
+          </button>
+        </div>
+      </section>
+
+      <!-- ==================== SCREEN: GAME ==================== -->
+      <section id="screen-game" class="screen" aria-label="Arena Permainan">
+        <!-- Top Bar -->
+        <div class="game-topbar">
+          <button type="button" id="btn-back-menu" class="btn-ghost btn-sm">← Menu</button>
+          <div class="game-badges">
+            <span id="game-mode-badge" class="pill-badge">Sedang</span>
+            <span id="game-counter-badge" class="pill-badge accent">Sisa: 7</span>
+          </div>
+          <button type="button" id="btn-quick-restart" class="btn-ghost btn-sm" title="Ulang ronde">↻ Ulang</button>
+        </div>
+
+        <!-- Timer Bar (Time Attack only) -->
+        <div id="timer-wrap" class="timer-wrap hidden">
+          <div class="timer-info">
+            <span>Waktu Tersisa: <strong id="timer-text">60d</strong></span>
+            <span>Skor: <strong id="ta-score-text">0</strong> angka</span>
+          </div>
+          <div class="timer-track">
+            <div id="timer-bar" class="timer-bar"></div>
+          </div>
+        </div>
+
+        <!-- Mystery Flip Box -->
+        <div class="mystery-stage">
+          <div class="mystery-scene" aria-live="polite">
+            <div class="mystery-card" id="mystery-card">
+              <div class="mystery-face mystery-front">
+                <span class="mystery-q">?</span>
+              </div>
+              <div class="mystery-face mystery-back" id="mystery-back">
+                <span class="mystery-num" id="mystery-num"></span>
+              </div>
+            </div>
+          </div>
+          <p id="mystery-caption" class="mystery-caption">Tebak angka rahasia antara 1 – 100</p>
+        </div>
+
+        <!-- Hot-Cold Thermometer Bar -->
+        <div class="hint-card" id="heat-card">
+          <div class="hint-header">
+            <span class="hint-title">Meteran Panas-Dingin</span>
+            <span id="heat-label" class="heat-badge neutral">Belum ada tebakan</span>
+          </div>
+          <div id="heat-track-wrap" class="heat-track-wrap">
+            <div class="heat-track">
+              <div id="heat-dim" class="heat-dim"></div>
+              <div id="heat-thumb" class="heat-thumb"></div>
+            </div>
+            <div class="heat-scale">
+              <span>Sangat Dingin</span>
+              <span>Hangat</span>
+              <span>Sangat Panas</span>
+            </div>
+          </div>
+          <p id="heat-disabled-msg" class="heat-disabled-msg hidden">
+            🔒 Dinonaktifkan pada tingkat kesulitan Mustahil
+          </p>
+        </div>
+
+        <!-- Narrowing Range Bar -->
+        <div class="hint-card">
+          <div class="hint-header">
+            <span class="hint-title">Rentang Tersisa</span>
+            <span id="range-text" class="range-badge">1 – 100</span>
+          </div>
+          <div class="range-track" id="range-track">
+            <div id="range-elim-left" class="range-elim range-elim-left"></div>
+            <div id="range-active" class="range-active"></div>
+            <div id="range-elim-right" class="range-elim range-elim-right"></div>
+            <div id="range-pin" class="range-pin hidden" aria-hidden="true"></div>
+          </div>
+          <div class="range-labels">
+            <span id="range-init-min">1</span>
+            <span id="range-init-max">100</span>
+          </div>
+        </div>
+
+        <!-- Feedback Banner -->
+        <div id="game-feedback" class="feedback-banner neutral" role="status" aria-live="polite">
+          Masukkan angka tebakanmu lalu tekan TEBAK!
+        </div>
+
+        <!-- Input & Guess Action -->
+        <div class="guess-controls">
+          <input
+            type="text"
+            id="guess-input"
+            class="big-number-input"
+            placeholder="0"
+            autocomplete="off"
+            inputmode="numeric"
+            aria-label="Masukkan angka tebakan"
+          />
+          <button type="button" id="btn-guess" class="btn-primary btn-guess">TEBAK</button>
+        </div>
+
+        <div class="controls-extra">
+          <button type="button" id="btn-toggle-keypad" class="text-action-btn desktop-only">
+            ⌨️ Tampilkan Keypad
+          </button>
+          <button type="button" id="btn-2p-forfeit" class="link-danger hidden">
+            Menyerah giliran ini
+          </button>
+        </div>
+
+        <!-- Built-in Mobile Keypad -->
+        <div id="game-keypad" class="keypad" data-target="guess" aria-label="Keypad angka tebakan">
+          <button type="button" class="key-btn" data-key="1">1</button>
+          <button type="button" class="key-btn" data-key="2">2</button>
+          <button type="button" class="key-btn" data-key="3">3</button>
+          <button type="button" class="key-btn" data-key="4">4</button>
+          <button type="button" class="key-btn" data-key="5">5</button>
+          <button type="button" class="key-btn" data-key="6">6</button>
+          <button type="button" class="key-btn" data-key="7">7</button>
+          <button type="button" class="key-btn" data-key="8">8</button>
+          <button type="button" class="key-btn" data-key="9">9</button>
+          <button type="button" class="key-btn key-del" data-key="del">Hapus</button>
+          <button type="button" class="key-btn" data-key="0">0</button>
+          <button type="button" class="key-btn key-submit" data-key="submit">TEBAK</button>
+        </div>
+
+        <!-- Guess History -->
+        <div class="history-card">
+          <div class="hint-header">
+            <span class="hint-title">Riwayat Tebakan</span>
+            <span id="history-count" class="muted-sm">0 tebakan</span>
+          </div>
+          <ul id="history-list" class="history-list">
+            <li class="history-empty">Belum ada tebakan. Yuk mulai menebak!</li>
+          </ul>
+        </div>
+      </section>
+
+      <!-- ==================== SCREEN: 2P MID-TURN DONE ==================== -->
+      <section id="screen-2p-turn-done" class="screen" aria-label="Giliran Selesai">
+        <div class="result-box">
+          <div class="result-emoji" id="p2-mid-emoji" aria-hidden="true">🎉</div>
+          <h2 id="p2-mid-title">Pemain 2 Berhasil!</h2>
+          <p id="p2-mid-subtitle" class="muted">
+            Sekarang giliran Pemain 2 menentukan angka rahasia untuk Pemain 1.
+          </p>
+
+          <div class="result-secret-badge">
+            <span class="result-secret-label">Angka Rahasia</span>
+            <strong id="p2-mid-secret" class="result-secret-num">42</strong>
+          </div>
+
+          <div class="result-stats-row">
+            <div class="res-stat">
+              <span class="res-stat-label">Percobaan</span>
+              <strong id="p2-mid-attempts" class="res-stat-val">5x</strong>
+            </div>
+            <div class="res-stat">
+              <span class="res-stat-label">Rentang</span>
+              <strong id="p2-mid-range" class="res-stat-val">1–100</strong>
+            </div>
+          </div>
+
+          <button type="button" id="btn-2p-next-turn" class="btn-primary btn-lg btn-block">
+            LANJUT: ATUR ANGKA RAHASIA
+          </button>
+        </div>
+      </section>
+
+      <!-- ==================== SCREEN: RESULT (SOLO / TIME ATTACK) ==================== -->
+      <section id="screen-result" class="screen" aria-label="Hasil Permainan">
+        <div class="result-box">
+          <div id="result-emoji" class="result-emoji" aria-hidden="true">🏆</div>
+          <h2 id="result-title">Selamat, Kamu Menang!</h2>
+          <div id="result-player-title-wrap" class="player-title-wrap">
+            <span class="player-title-badge" id="result-player-title">Master Tebak Angka</span>
+          </div>
+          <p id="result-new-record" class="record-badge hidden">⭐ REKOR BARU!</p>
+
+          <div id="result-secret-wrap" class="result-secret-badge">
+            <span class="result-secret-label" id="result-secret-label">Angka Rahasia</span>
+            <strong id="result-secret-num" class="result-secret-num">42</strong>
+          </div>
+
+          <div class="result-stats-row">
+            <div class="res-stat">
+              <span class="res-stat-label" id="res-stat1-label">Tebakan</span>
+              <strong id="res-stat1-val" class="res-stat-val">3</strong>
+            </div>
+            <div class="res-stat">
+              <span class="res-stat-label" id="res-stat2-label">Skor</span>
+              <strong id="res-stat2-val" class="res-stat-val">400</strong>
+            </div>
+            <div class="res-stat">
+              <span class="res-stat-label" id="res-stat3-label">Rekor</span>
+              <strong id="res-stat3-val" class="res-stat-val">400</strong>
+            </div>
+          </div>
+
+          <div class="result-actions">
+            <button type="button" id="btn-result-replay" class="btn-primary btn-lg btn-block">
+              MAIN LAGI
+            </button>
+            <button type="button" id="btn-result-menu" class="btn-secondary btn-lg btn-block">
+              GANTI TINGKAT
+            </button>
+          </div>
+        </div>
+      </section>
+
+      <!-- ==================== SCREEN: 2P SCOREBOARD ==================== -->
+      <section id="screen-2p-scoreboard" class="screen" aria-label="Papan Skor 2 Pemain">
+        <div class="result-box">
+          <div class="result-emoji" aria-hidden="true">👑</div>
+          <h2 id="p2-winner-headline">Pemenang Babak 1!</h2>
+          <p id="p2-winner-sub" class="muted">Menang dengan percobaan lebih sedikit.</p>
+
+          <div class="scoreboard-cards">
+            <div class="sb-card" id="sb-card-p1">
+              <span class="sb-name" id="sb-p1-name">Pemain 1</span>
+              <strong class="sb-attempts" id="sb-p1-attempts">4 tebakan</strong>
+              <span class="sb-range" id="sb-p1-range">Rentang: 1–100</span>
+              <span class="sb-total" id="sb-p1-wins">Total menang: 1</span>
+            </div>
+            <div class="sb-card" id="sb-card-p2">
+              <span class="sb-name" id="sb-p2-name">Pemain 2</span>
+              <strong class="sb-attempts" id="sb-p2-attempts">6 tebakan</strong>
+              <span class="sb-range" id="sb-p2-range">Rentang: 1–100</span>
+              <span class="sb-total" id="sb-p2-wins">Total menang: 0</span>
+            </div>
+          </div>
+
+          <div class="history-card">
+            <div class="hint-header">
+              <span class="hint-title">Riwayat Babak</span>
+              <span id="p2-round-count" class="muted-sm">1 babak</span>
+            </div>
+            <ul id="p2-rounds-list" class="history-list"></ul>
+          </div>
+
+          <div class="result-actions">
+            <button type="button" id="btn-2p-new-round" class="btn-primary btn-lg btn-block">
+              BABAK BARU
+            </button>
+            <button type="button" id="btn-2p-menu" class="btn-secondary btn-lg btn-block">
+              MENU UTAMA
+            </button>
+          </div>
+        </div>
+      </section>
+    </main>
+
+    <footer class="app-footer">
+      Tebak Angka • Pure HTML, CSS &amp; JavaScript
+    </footer>
+  </div>
+
+  <script src="script.js"></script>
+</body>
+</html>

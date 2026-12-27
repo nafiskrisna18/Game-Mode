@@ -1,0 +1,324 @@
+<!DOCTYPE html>
+<html lang="id" data-theme="dark">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
+  <meta name="theme-color" content="#0b1020" />
+  <title>TETRIS MASTER</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="style.css" />
+</head>
+<body>
+  <div class="app-shell">
+    <!-- Top Bar -->
+    <header class="topbar">
+      <div class="brand">
+        <span class="brand-icon" aria-hidden="true">
+          <i class="b-cyan"></i><i class="b-yellow"></i>
+          <i class="b-purple"></i><i class="b-orange"></i>
+        </span>
+        <span class="brand-title">TETRIS <span>MASTER</span></span>
+      </div>
+
+      <div class="top-actions">
+        <button id="themeToggleBtn" class="icon-btn" type="button" title="Ganti Mode Gelap/Terang" aria-label="Ganti Mode Gelap atau Terang">
+          <svg id="themeIconSun" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <circle cx="12" cy="12" r="4"></circle>
+            <path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M4.93 19.07l1.41-1.41M17.66 6.34l1.41-1.41"></path>
+          </svg>
+          <svg id="themeIconMoon" class="hidden" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"></path>
+          </svg>
+          <span class="btn-label">Tema</span>
+        </button>
+
+        <button id="soundToggleBtn" class="icon-btn" type="button" title="Suara On/Off" aria-label="Suara On atau Off" aria-pressed="true">
+          <svg id="soundIconOn" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"></polygon>
+            <path d="M15.54 8.46a5 5 0 0 1 0 7.07"></path>
+            <path d="M19.07 4.93a10 10 0 0 1 0 14.14"></path>
+          </svg>
+          <svg id="soundIconOff" class="hidden" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"></polygon>
+            <line x1="23" y1="9" x2="17" y2="15"></line>
+            <line x1="17" y1="9" x2="23" y2="15"></line>
+          </svg>
+          <span class="btn-label">Suara</span>
+        </button>
+
+        <button id="restartBtn" class="icon-btn" type="button" title="Main Ulang" aria-label="Main Ulang" disabled>
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <polyline points="23 4 23 10 17 10"></polyline>
+            <path d="M20.49 15a9 9 0 1 1-2.12-9.36L23 10"></path>
+          </svg>
+          <span class="btn-label">Ulang</span>
+        </button>
+
+        <button id="pauseBtn" class="icon-btn" type="button" title="Pause (P)" aria-label="Pause" disabled>
+          <svg id="pauseIconPause" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <rect x="6" y="4" width="4" height="16"></rect>
+            <rect x="14" y="4" width="4" height="16"></rect>
+          </svg>
+          <svg id="pauseIconPlay" class="hidden" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <polygon points="5 3 19 12 5 21 5 3"></polygon>
+          </svg>
+          <span class="btn-label">Pause</span>
+        </button>
+      </div>
+    </header>
+
+    <!-- Main Game Layout -->
+    <main class="game-layout">
+      <!-- Hold Panel -->
+      <section id="holdCard" class="card hold-card" aria-label="Balok Simpanan">
+        <div class="card-title">HOLD <span class="key-pill desktop-only">C</span></div>
+        <div class="canvas-slot hold-slot">
+          <canvas id="holdCanvas"></canvas>
+        </div>
+      </section>
+
+      <!-- Desktop Key Hint Panel -->
+      <section class="card keys-card" aria-label="Panduan Kontrol Keyboard">
+        <div class="card-title">KONTROL</div>
+        <ul class="key-list">
+          <li><span><kbd>←</kbd> <kbd>→</kbd></span><span>Geser</span></li>
+          <li><span><kbd>↑</kbd> / <kbd>X</kbd></span><span>Putar</span></li>
+          <li><span><kbd>↓</kbd></span><span>Turun Pelan</span></li>
+          <li><span><kbd>Spasi</kbd></span><span>Jatuh Langsung</span></li>
+          <li><span><kbd>C</kbd></span><span>Hold</span></li>
+          <li><span><kbd>P</kbd></span><span>Pause</span></li>
+        </ul>
+      </section>
+
+      <!-- Center Arena Stage -->
+      <section id="boardStage" class="board-stage">
+        <div id="boardWrapper" class="board-wrapper">
+          <canvas id="gameCanvas" aria-label="Arena Tetris 10x20"></canvas>
+
+          <!-- Pause Overlay -->
+          <div id="pauseOverlay" class="board-overlay hidden" role="dialog" aria-modal="true" aria-labelledby="pauseTitle">
+            <div class="pause-box">
+              <h2 id="pauseTitle">DIJEDA</h2>
+              <p class="muted-text">Tekan P atau tombol di bawah untuk lanjut</p>
+              <div class="stack-actions">
+                <button id="resumeBtn" class="btn btn-primary" type="button">LANJUTKAN</button>
+                <button id="pauseRestartBtn" class="btn btn-secondary" type="button">MAIN ULANG</button>
+                <button id="pauseMenuBtn" class="btn btn-ghost" type="button">MENU UTAMA</button>
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- Stats Panel -->
+      <section class="card stats-card" aria-label="Statistik Permainan">
+        <div class="stat-item">
+          <span class="stat-label">SKOR</span>
+          <span id="scoreValue" class="stat-value accent">0</span>
+        </div>
+        <div class="stat-item">
+          <span class="stat-label">REKOR</span>
+          <span id="highScoreValue" class="stat-value gold">0</span>
+        </div>
+        <div class="stat-item">
+          <span class="stat-label">LEVEL</span>
+          <span id="levelValue" class="stat-value">1</span>
+        </div>
+        <div class="stat-item">
+          <span class="stat-label">BARIS</span>
+          <span id="linesValue" class="stat-value">0</span>
+        </div>
+      </section>
+
+      <!-- Next Pieces Panel -->
+      <section class="card next-card" aria-label="Balok Berikutnya">
+        <div class="card-title">NEXT</div>
+        <div class="canvas-slot next-slot">
+          <canvas id="nextCanvas"></canvas>
+        </div>
+      </section>
+
+      <!-- Touch Controls (Mobile / Tablet) -->
+      <section class="touch-controls" aria-label="Tombol Kontrol Sentuh">
+        <div class="touch-row">
+          <button id="btnHold" class="t-btn t-btn-hold" type="button" aria-label="Hold Balok">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <polyline points="17 1 21 5 17 9"></polyline>
+              <path d="M3 11V9a4 4 0 0 1 4-4h14"></path>
+              <polyline points="7 23 3 19 7 15"></polyline>
+              <path d="M21 13v2a4 4 0 0 1-4 4H3"></path>
+            </svg>
+            <span>HOLD</span>
+          </button>
+
+          <button id="btnRotate" class="t-btn t-btn-rotate" type="button" aria-label="Putar Balok">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <path d="M21 12a9 9 0 1 1-2.64-6.36L21 8"></path>
+              <polyline points="21 3 21 8 16 8"></polyline>
+            </svg>
+            <span>PUTAR</span>
+          </button>
+
+          <button id="btnHardDrop" class="t-btn t-btn-drop" type="button" aria-label="Jatuh Langsung">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <line x1="12" y1="3" x2="12" y2="16"></line>
+              <polyline points="7 11 12 16 17 11"></polyline>
+              <line x1="5" y1="20" x2="19" y2="20"></line>
+            </svg>
+            <span>JATUH</span>
+          </button>
+        </div>
+
+        <div class="touch-row">
+          <button id="btnLeft" class="t-btn t-btn-move" type="button" aria-label="Geser Kiri">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <polyline points="15 18 9 12 15 6"></polyline>
+            </svg>
+            <span>KIRI</span>
+          </button>
+
+          <button id="btnDown" class="t-btn t-btn-move" type="button" aria-label="Turun Pelan">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <polyline points="6 9 12 15 18 9"></polyline>
+            </svg>
+            <span>BAWAH</span>
+          </button>
+
+          <button id="btnRight" class="t-btn t-btn-move" type="button" aria-label="Geser Kanan">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <polyline points="9 18 15 12 9 6"></polyline>
+            </svg>
+            <span>KANAN</span>
+          </button>
+        </div>
+      </section>
+    </main>
+  </div>
+
+  <!-- Start Screen Modal -->
+  <div id="startModal" class="modal-backdrop" role="dialog" aria-modal="true" aria-labelledby="startTitle">
+    <div class="modal-card start-card">
+      <div class="logo-blocks" aria-hidden="true">
+        <span class="lb b-cyan"></span>
+        <span class="lb b-yellow"></span>
+        <span class="lb b-purple"></span>
+        <span class="lb b-green"></span>
+        <span class="lb b-red"></span>
+        <span class="lb b-blue"></span>
+        <span class="lb b-orange"></span>
+      </div>
+      <h1 id="startTitle" class="game-title">TETRIS <span>MASTER</span></h1>
+      <p class="subtitle">Susun balok, raih skor tertinggi, cetak TETRIS!</p>
+
+      <div class="record-pill">
+        <span>Skor Tertinggi:</span>
+        <strong id="menuHighScore">0</strong>
+      </div>
+
+      <div class="difficulty-section">
+        <div class="section-label">PILIH TINGKAT AWAL</div>
+        <div id="difficultyGroup" class="difficulty-group" role="group" aria-label="Pilihan Tingkat Awal">
+          <button class="diff-btn" type="button" data-difficulty="santai">
+            <strong>Santai</strong>
+            <small>Lv. 1</small>
+          </button>
+          <button class="diff-btn active" type="button" data-difficulty="normal">
+            <strong>Normal</strong>
+            <small>Lv. 3</small>
+          </button>
+          <button class="diff-btn" type="button" data-difficulty="cepat">
+            <strong>Cepat</strong>
+            <small>Lv. 6</small>
+          </button>
+        </div>
+      </div>
+
+      <div class="stack-actions">
+        <button id="startBtn" class="btn btn-primary btn-lg" type="button">MAIN</button>
+        <button id="howToBtn" class="btn btn-secondary" type="button">CARA BERMAIN</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- How To Play Modal -->
+  <div id="howToModal" class="modal-backdrop hidden" role="dialog" aria-modal="true" aria-labelledby="howToTitle">
+    <div class="modal-card howto-card">
+      <h2 id="howToTitle" class="modal-heading">Cara Bermain</h2>
+
+      <div class="howto-grid">
+        <div class="howto-block">
+          <h3>Kontrol Laptop</h3>
+          <ul>
+            <li><kbd>←</kbd> / <kbd>→</kbd> Geser balok</li>
+            <li><kbd>↑</kbd> / <kbd>X</kbd> Putar balok</li>
+            <li><kbd>↓</kbd> Jatuh pelan (+1/kotak)</li>
+            <li><kbd>Spasi</kbd> Jatuh langsung (+2/kotak)</li>
+            <li><kbd>C</kbd> Simpan balok (Hold 1×/balok)</li>
+            <li><kbd>P</kbd> Pause / Lanjutkan</li>
+          </ul>
+        </div>
+
+        <div class="howto-block">
+          <h3>Kontrol HP / Layar Sentuh</h3>
+          <ul>
+            <li>Gunakan tombol besar di bawah arena</li>
+            <li><strong>Swipe kiri / kanan</strong> pada arena untuk geser</li>
+            <li><strong>Tap</strong> arena untuk putar balok</li>
+            <li><strong>Swipe bawah</strong> untuk jatuh langsung</li>
+          </ul>
+        </div>
+
+        <div class="howto-block full-span">
+          <h3>Sistem Skor</h3>
+          <div class="score-pills">
+            <span>1 Baris: <strong>100 × Lv</strong></span>
+            <span>2 Baris: <strong>300 × Lv</strong></span>
+            <span>3 Baris: <strong>500 × Lv</strong></span>
+            <span class="highlight">4 Baris (TETRIS): <strong>800 × Lv</strong></span>
+          </div>
+          <p class="howto-note">Level naik setiap 10 baris. Sistem <strong>7-bag</strong> memastikan ketujuh balok selalu muncul merata, lengkap dengan bayangan posisi jatuh (ghost piece) dan wall kick otomatis.</p>
+        </div>
+      </div>
+
+      <button id="closeHowToBtn" class="btn btn-primary" type="button">MENGERTI</button>
+    </div>
+  </div>
+
+  <!-- Game Over Modal -->
+  <div id="gameOverModal" class="modal-backdrop hidden" role="dialog" aria-modal="true" aria-labelledby="gameOverTitle">
+    <div class="modal-card gameover-card">
+      <div id="newHighScoreBadge" class="new-record-badge hidden">REKOR BARU!</div>
+      <h2 id="gameOverTitle" class="modal-heading danger-text">GAME OVER</h2>
+      <p class="subtitle">Balok sudah menumpuk sampai puncak.</p>
+
+      <div class="result-grid">
+        <div class="result-box">
+          <span>Skor Akhir</span>
+          <strong id="finalScoreValue" class="accent">0</strong>
+        </div>
+        <div class="result-box">
+          <span>Skor Tertinggi</span>
+          <strong id="finalHighScoreValue" class="gold">0</strong>
+        </div>
+        <div class="result-box">
+          <span>Level</span>
+          <strong id="finalLevelValue">1</strong>
+        </div>
+        <div class="result-box">
+          <span>Total Baris</span>
+          <strong id="finalLinesValue">0</strong>
+        </div>
+      </div>
+
+      <div class="stack-actions">
+        <button id="playAgainBtn" class="btn btn-primary btn-lg" type="button">MAIN LAGI</button>
+        <button id="backToMenuBtn" class="btn btn-secondary" type="button">KEMBALI KE MENU</button>
+      </div>
+    </div>
+  </div>
+
+  <script src="script.js"></script>
+</body>
+</html>

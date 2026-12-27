@@ -1,0 +1,498 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=5.0, user-scalable=yes">
+  <title>MINESWEEPER MASTER — Sapu Ranjau</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="style.css">
+</head>
+<body data-theme="classic" data-mode="light">
+  <canvas id="confetti-canvas" aria-hidden="true"></canvas>
+
+  <div class="app-wrapper">
+    <!-- ==================== LAYAR AWAL ==================== -->
+    <section id="start-screen" class="screen active" aria-label="Menu Utama">
+      <header class="hero-header">
+        <div class="brand-badge">
+          <svg class="brand-mine-icon" viewBox="0 0 24 24" aria-hidden="true">
+            <line x1="12" y1="1.5" x2="12" y2="22.5" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"/>
+            <line x1="1.5" y1="12" x2="22.5" y2="12" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"/>
+            <line x1="4.6" y1="4.6" x2="19.4" y2="19.4" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"/>
+            <line x1="19.4" y1="4.6" x2="4.6" y2="19.4" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"/>
+            <circle cx="12" cy="12" r="6.8" fill="currentColor"/>
+            <circle cx="9.6" cy="9.6" r="1.8" fill="#ffffff"/>
+          </svg>
+          <div>
+            <h1 class="brand-title">MINESWEEPER MASTER</h1>
+            <p class="brand-subtitle">Sapu Ranjau Klasik &amp; Modern</p>
+          </div>
+        </div>
+
+        <div class="utility-bar">
+          <div class="theme-group" role="group" aria-label="Pilih Tema">
+            <label for="theme-select" class="sr-only">Pilih Tema</label>
+            <select id="theme-select" class="ui-select" aria-label="Pilih Tema">
+              <option value="classic">Tema: Klasik Abu-abu</option>
+              <option value="grass">Tema: Hijau Rumput</option>
+              <option value="modern">Tema: Gelap Modern</option>
+            </select>
+          </div>
+
+          <button type="button" id="btn-mode-toggle" class="ui-btn icon-label-btn" title="Ganti Mode Gelap/Terang" aria-label="Ganti Mode Gelap atau Terang">
+            <span class="mode-icon" id="mode-icon">🌙</span>
+            <span id="mode-label">Gelap</span>
+          </button>
+
+          <button type="button" id="btn-sound-toggle" class="ui-btn icon-label-btn" title="Aktifkan/Matikan Suara" aria-label="Suara">
+            <span id="sound-icon">🔊</span>
+            <span id="sound-label">Suara</span>
+          </button>
+
+          <button type="button" id="btn-howto-start" class="ui-btn btn-accent icon-label-btn">
+            <span>📖</span>
+            <span>Cara Bermain</span>
+          </button>
+        </div>
+      </header>
+
+      <main class="menu-content">
+        <div class="section-heading">
+          <h2>Pilih Tingkat Kesulitan</h2>
+          <p class="section-desc">Klik pertama selalu membuka area kosong yang aman dari bom.</p>
+        </div>
+
+        <div class="difficulty-grid">
+          <!-- Pemula -->
+          <div class="diff-card" data-diff="beginner">
+            <div class="diff-card-head">
+              <span class="diff-icon">🟢</span>
+              <div>
+                <h3>Pemula</h3>
+                <p class="diff-meta">9 &times; 9 kotak &bull; 10 bom</p>
+              </div>
+            </div>
+            <div class="diff-stats" id="stats-beginner"></div>
+            <button type="button" class="ui-btn btn-primary btn-play-diff" data-diff="beginner">
+              Main Pemula
+            </button>
+          </div>
+
+          <!-- Menengah -->
+          <div class="diff-card" data-diff="intermediate">
+            <div class="diff-card-head">
+              <span class="diff-icon">🟡</span>
+              <div>
+                <h3>Menengah</h3>
+                <p class="diff-meta">16 &times; 16 kotak &bull; 40 bom</p>
+              </div>
+            </div>
+            <div class="diff-stats" id="stats-intermediate"></div>
+            <button type="button" class="ui-btn btn-primary btn-play-diff" data-diff="intermediate">
+              Main Menengah
+            </button>
+          </div>
+
+          <!-- Ahli -->
+          <div class="diff-card" data-diff="expert">
+            <div class="diff-card-head">
+              <span class="diff-icon">🔴</span>
+              <div>
+                <h3>Ahli</h3>
+                <p class="diff-meta">30 kolom &times; 16 baris &bull; 99 bom</p>
+              </div>
+            </div>
+            <div class="diff-stats" id="stats-expert"></div>
+            <button type="button" class="ui-btn btn-primary btn-play-diff" data-diff="expert">
+              Main Ahli
+            </button>
+          </div>
+
+          <!-- Kustom -->
+          <div class="diff-card diff-card-custom" data-diff="custom">
+            <div class="diff-card-head">
+              <span class="diff-icon">⚙️</span>
+              <div>
+                <h3>Kustom</h3>
+                <p class="diff-meta">Atur baris, kolom, dan jumlah bom</p>
+              </div>
+            </div>
+
+            <div class="custom-inputs">
+              <label class="input-field">
+                <span>Baris</span>
+                <input type="number" id="custom-rows" min="5" max="40" value="12" inputmode="numeric">
+              </label>
+              <label class="input-field">
+                <span>Kolom</span>
+                <input type="number" id="custom-cols" min="5" max="50" value="12" inputmode="numeric">
+              </label>
+              <label class="input-field">
+                <span>Bom</span>
+                <input type="number" id="custom-mines" min="1" max="135" value="20" inputmode="numeric">
+              </label>
+            </div>
+            <p class="custom-hint" id="custom-hint">Maksimal bom: 135 (menyisakan 9 kotak aman di klik pertama)</p>
+            <p class="custom-error hidden" id="custom-error" role="alert"></p>
+
+            <div class="diff-stats" id="stats-custom"></div>
+            <button type="button" class="ui-btn btn-primary" id="btn-play-custom">
+              Main Kustom
+            </button>
+          </div>
+        </div>
+
+        <footer class="menu-footer">
+          <p class="footer-note">Statistik &amp; rekor waktu tersimpan otomatis di perangkat ini.</p>
+          <button type="button" id="btn-reset-stats" class="ui-btn btn-danger-outline btn-sm">
+            Reset Statistik
+          </button>
+        </footer>
+      </main>
+    </section>
+
+    <!-- ==================== LAYAR PERMAINAN ==================== -->
+    <section id="game-screen" class="screen" aria-label="Area Permainan">
+      <div class="game-topbar">
+        <button type="button" id="btn-back-menu" class="ui-btn btn-sm icon-label-btn">
+          <span>←</span>
+          <span>Menu</span>
+        </button>
+
+        <div class="game-title-pill">
+          <span id="current-diff-label">Pemula</span>
+          <span class="pill-sep">&bull;</span>
+          <span id="current-size-label">9&times;9</span>
+        </div>
+
+        <div class="game-topbar-actions">
+          <button type="button" id="btn-pause" class="ui-btn btn-sm icon-label-btn" title="Pause (P)">
+            <span id="pause-icon">⏸</span>
+            <span class="hide-xs" id="pause-label">Pause</span>
+          </button>
+          <button type="button" id="btn-howto-game" class="ui-btn btn-sm icon-label-btn" title="Cara Bermain">
+            <span>📖</span>
+            <span class="hide-xs">Panduan</span>
+          </button>
+          <button type="button" id="btn-settings-toggle" class="ui-btn btn-sm icon-label-btn" title="Tema & Suara" aria-expanded="false" aria-controls="settings-popover">
+            <span>🎨</span>
+            <span class="hide-xs">Tampilan</span>
+          </button>
+        </div>
+
+        <!-- Popover Tampilan & Suara di layar main -->
+        <div id="settings-popover" class="settings-popover hidden" role="dialog" aria-label="Pengaturan Tampilan dan Suara">
+          <div class="popover-row">
+            <label for="theme-select-game">Tema Papan</label>
+            <select id="theme-select-game" class="ui-select">
+              <option value="classic">Klasik Abu-abu</option>
+              <option value="grass">Hijau Rumput</option>
+              <option value="modern">Gelap Modern</option>
+            </select>
+          </div>
+          <div class="popover-row">
+            <span>Mode Warna</span>
+            <button type="button" id="btn-mode-toggle-game" class="ui-btn btn-sm icon-label-btn">
+              <span id="mode-icon-game">🌙</span>
+              <span id="mode-label-game">Gelap</span>
+            </button>
+          </div>
+          <div class="popover-row">
+            <span>Efek Suara</span>
+            <button type="button" id="btn-sound-toggle-game" class="ui-btn btn-sm icon-label-btn">
+              <span id="sound-icon-game">🔊</span>
+              <span id="sound-label-game">Aktif</span>
+            </button>
+          </div>
+        </div>
+      </div>
+
+      <!-- Status Toast / Info singkat -->
+      <div id="game-toast" class="game-toast hidden" role="status" aria-live="polite"></div>
+
+      <!-- Panel Atas Wajib: Sisa Bom | Emoji | Timer -->
+      <div class="game-hud" role="region" aria-label="Panel Status">
+        <div class="led-box" title="Sisa bom (jumlah bom dikurangi bendera terpasang)">
+          <span class="led-icon" aria-hidden="true">💣</span>
+          <span id="mine-counter" class="led-digits" aria-live="polite">010</span>
+        </div>
+
+        <button type="button" id="btn-face" class="face-btn" title="Klik untuk main ulang (R)" aria-label="Main ulang permainan">
+          <span id="face-emoji" aria-hidden="true">🙂</span>
+        </button>
+
+        <div class="led-box" title="Waktu bermain (detik)">
+          <span class="led-icon" aria-hidden="true">⏱</span>
+          <span id="timer-display" class="led-digits" aria-live="off">000</span>
+        </div>
+      </div>
+
+      <!-- Hint Scroll/Zoom untuk Papan Lebar -->
+      <p id="scroll-zoom-hint" class="scroll-hint hidden">
+        Geser papan untuk scroll &bull; Cubit 2 jari atau gunakan tombol <strong>− / +</strong> untuk zoom
+      </p>
+
+      <!-- Area Papan Utama -->
+      <div class="board-shell">
+        <div id="board-viewport" class="board-viewport">
+          <div id="board-frame" class="board-frame">
+            <div id="board" class="board" role="grid" aria-label="Papan Minesweeper"></div>
+          </div>
+        </div>
+
+        <!-- Overlay Pause (Menyembunyikan Papan) -->
+        <div id="pause-overlay" class="pause-overlay hidden" role="dialog" aria-modal="true" aria-labelledby="pause-title">
+          <div class="pause-card">
+            <div class="pause-emoji" aria-hidden="true">⏸️</div>
+            <h2 id="pause-title">Permainan Dijeda</h2>
+            <p>Papan disembunyikan dan timer dihentikan sementara.</p>
+            <div class="pause-actions">
+              <button type="button" id="btn-resume" class="ui-btn btn-primary">Lanjutkan</button>
+              <button type="button" id="btn-restart-from-pause" class="ui-btn">Main Ulang</button>
+              <button type="button" id="btn-menu-from-pause" class="ui-btn btn-danger-outline">Ganti Tingkat</button>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Panel Bawah: Mode Gali / Mode Bendera + Zoom -->
+      <div class="control-dock">
+        <div class="mode-switch" role="group" aria-label="Mode sentuh atau klik">
+          <button type="button" id="btn-mode-dig" class="mode-btn active" aria-pressed="true">
+            <span class="mode-btn-icon" aria-hidden="true">⛏️</span>
+            <span>Mode Gali</span>
+          </button>
+          <button type="button" id="btn-mode-flag" class="mode-btn" aria-pressed="false">
+            <span class="mode-btn-icon" aria-hidden="true">🚩</span>
+            <span>Mode Bendera</span>
+          </button>
+        </div>
+
+        <div class="zoom-controls" role="group" aria-label="Kontrol zoom papan">
+          <button type="button" id="btn-zoom-out" class="ui-btn btn-sm zoom-btn" title="Perkecil papan" aria-label="Perkecil papan">−</button>
+          <span id="zoom-readout" class="zoom-readout">100%</span>
+          <button type="button" id="btn-zoom-in" class="ui-btn btn-sm zoom-btn" title="Perbesar papan" aria-label="Perbesar papan">+</button>
+          <button type="button" id="btn-zoom-reset" class="ui-btn btn-sm zoom-btn" title="Ukuran awal" aria-label="Reset ukuran papan">↺</button>
+        </div>
+      </div>
+
+      <p class="controls-microtip">
+        <strong>Laptop:</strong> Klik kiri gali/chord &bull; Klik kanan bendera &nbsp;|&nbsp;
+        <strong>HP:</strong> Tahan lama pada kotak untuk bendera
+      </p>
+    </section>
+  </div>
+
+  <!-- ==================== BANNER KALAH (muncul setelah bom terlihat) ==================== -->
+  <div id="lose-banner" class="lose-banner hidden" role="dialog" aria-live="polite" aria-labelledby="lose-title">
+    <div class="lose-banner-inner">
+      <div class="lose-info">
+        <h2 id="lose-title">💥 Bom Meledak!</h2>
+        <p id="lose-summary">Semua bom telah ditampilkan. Bendera salah diberi tanda silang (✗).</p>
+      </div>
+      <div class="lose-actions">
+        <button type="button" id="btn-retry-new" class="ui-btn btn-primary">COBA LAGI</button>
+        <button type="button" id="btn-retry-same" class="ui-btn btn-accent">ULANGI PAPAN INI</button>
+        <button type="button" id="btn-lose-menu" class="ui-btn">Ganti Tingkat</button>
+        <button type="button" id="btn-lose-hide" class="ui-btn btn-sm" title="Sembunyikan panel untuk melihat papan">Lihat Papan</button>
+      </div>
+    </div>
+  </div>
+  <button type="button" id="btn-lose-reopen" class="lose-reopen-fab hidden ui-btn btn-primary">
+    Tampilkan Opsi Ulangi
+  </button>
+
+  <!-- ==================== MODAL MENANG ==================== -->
+  <div id="win-modal" class="modal-backdrop hidden" role="dialog" aria-modal="true" aria-labelledby="win-title">
+    <div class="modal-card win-card">
+      <div class="win-trophy" aria-hidden="true">😎🎉</div>
+      <h2 id="win-title">Selamat, Kamu Menang!</h2>
+      <div id="win-record-badge" class="record-badge hidden">🏆 REKOR TERCEPAT BARU!</div>
+      <p id="win-retry-note" class="win-note hidden">Mode ulangi papan — rekor waktu tercepat tidak diubah.</p>
+
+      <div class="win-metrics">
+        <div class="metric-box">
+          <span class="metric-label">Tingkat</span>
+          <strong id="win-diff-value">Pemula</strong>
+        </div>
+        <div class="metric-box">
+          <span class="metric-label">Waktu Selesai</span>
+          <strong id="win-time-value">0 detik</strong>
+        </div>
+        <div class="metric-box">
+          <span class="metric-label">Rekor Tercepat</span>
+          <strong id="win-best-value">—</strong>
+        </div>
+      </div>
+
+      <div class="modal-actions">
+        <button type="button" id="btn-win-again" class="ui-btn btn-primary">MAIN LAGI</button>
+        <button type="button" id="btn-win-menu" class="ui-btn btn-accent">GANTI TINGKAT</button>
+        <button type="button" id="btn-win-close" class="ui-btn">Lihat Papan</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ==================== MODAL CARA BERMAIN ==================== -->
+  <div id="howto-modal" class="modal-backdrop hidden" role="dialog" aria-modal="true" aria-labelledby="howto-title">
+    <div class="modal-card howto-card">
+      <div class="modal-header">
+        <h2 id="howto-title">📖 Cara Bermain Sapu Ranjau</h2>
+        <button type="button" id="btn-howto-close" class="ui-btn btn-sm modal-close-btn" aria-label="Tutup panduan">✕</button>
+      </div>
+
+      <div class="howto-body">
+        <p class="howto-intro">
+          <strong>Tujuan:</strong> Buka semua kotak yang <strong>tidak berisi bom</strong> tanpa meledakkan satu pun bom. Kamu menang begitu semua kotak aman terbuka (tidak wajib memasang semua bendera).
+        </p>
+
+        <div class="howto-steps">
+          <!-- Contoh 1: Arti Angka -->
+          <div class="howto-step">
+            <div class="howto-diagram">
+              <svg viewBox="0 0 114 114" aria-label="Contoh papan 3x3 menunjukkan arti angka 2">
+                <rect x="3" y="3" width="108" height="108" rx="6" fill="#64748b"/>
+                <!-- Baris 1 -->
+                <rect x="6" y="6" width="32" height="32" rx="3" fill="#cbd5e1"/>
+                <circle cx="22" cy="22" r="7" fill="#111827"/>
+                <line x1="22" y1="11" x2="22" y2="33" stroke="#111827" stroke-width="2.2"/>
+                <line x1="11" y1="22" x2="33" y2="22" stroke="#111827" stroke-width="2.2"/>
+                <circle cx="19.5" cy="19.5" r="1.8" fill="#fff"/>
+
+                <rect x="41" y="6" width="32" height="32" rx="3" fill="#e2e8f0"/>
+                <rect x="76" y="6" width="32" height="32" rx="3" fill="#e2e8f0"/>
+                <!-- Baris 2 -->
+                <rect x="6" y="41" width="32" height="32" rx="3" fill="#e2e8f0"/>
+                <rect x="41" y="41" width="32" height="32" rx="3" fill="#fef08a" stroke="#eab308" stroke-width="2"/>
+                <text x="57" y="64" text-anchor="middle" font-family="Poppins, sans-serif" font-weight="800" font-size="20" fill="#008000">2</text>
+                <rect x="76" y="41" width="32" height="32" rx="3" fill="#e2e8f0"/>
+                <!-- Baris 3 -->
+                <rect x="6" y="76" width="32" height="32" rx="3" fill="#e2e8f0"/>
+                <rect x="41" y="76" width="32" height="32" rx="3" fill="#e2e8f0"/>
+                <rect x="76" y="76" width="32" height="32" rx="3" fill="#cbd5e1"/>
+                <circle cx="92" cy="92" r="7" fill="#111827"/>
+                <line x1="92" y1="81" x2="92" y2="103" stroke="#111827" stroke-width="2.2"/>
+                <line x1="81" y1="92" x2="103" y2="92" stroke="#111827" stroke-width="2.2"/>
+                <circle cx="89.5" cy="89.5" r="1.8" fill="#fff"/>
+              </svg>
+            </div>
+            <div class="howto-text">
+              <h3>1. Arti Angka</h3>
+              <p>Angka pada kotak menunjukkan <strong>jumlah bom di 8 kotak sekelilingnya</strong> (atas, bawah, kiri, kanan, dan diagonal). Contoh: angka <strong class="num-sample n2">2</strong> berarti ada 2 bom di area sekitarnya.</p>
+            </div>
+          </div>
+
+          <!-- Contoh 2: Bendera & Chord -->
+          <div class="howto-step">
+            <div class="howto-diagram">
+              <svg viewBox="0 0 114 114" aria-label="Contoh memasang bendera merah dan membuka sisa kotak dengan chord">
+                <rect x="3" y="3" width="108" height="108" rx="6" fill="#64748b"/>
+                <!-- Kotak bendera -->
+                <rect x="6" y="6" width="32" height="32" rx="3" fill="#cbd5e1" stroke="#f8fafc" stroke-width="2"/>
+                <line x1="18" y1="12" x2="18" y2="30" stroke="#111827" stroke-width="2.5" stroke-linecap="round"/>
+                <rect x="13" y="29" width="12" height="3" rx="1" fill="#111827"/>
+                <polygon points="18,12 31,17.5 18,23" fill="#ef4444"/>
+
+                <rect x="41" y="6" width="32" height="32" rx="3" fill="#bbf7d0" stroke="#16a34a" stroke-width="1.5"/>
+                <text x="57" y="26" text-anchor="middle" font-family="Poppins, sans-serif" font-size="14" font-weight="700" fill="#15803d">✓</text>
+
+                <rect x="76" y="6" width="32" height="32" rx="3" fill="#bbf7d0" stroke="#16a34a" stroke-width="1.5"/>
+                <text x="92" y="26" text-anchor="middle" font-family="Poppins, sans-serif" font-size="14" font-weight="700" fill="#15803d">✓</text>
+
+                <rect x="6" y="41" width="32" height="32" rx="3" fill="#bbf7d0" stroke="#16a34a" stroke-width="1.5"/>
+                <text x="22" y="61" text-anchor="middle" font-family="Poppins, sans-serif" font-size="14" font-weight="700" fill="#15803d">✓</text>
+
+                <rect x="41" y="41" width="32" height="32" rx="3" fill="#e2e8f0" stroke="#2563eb" stroke-width="2"/>
+                <text x="57" y="64" text-anchor="middle" font-family="Poppins, sans-serif" font-weight="800" font-size="20" fill="#0000ff">1</text>
+
+                <rect x="76" y="41" width="32" height="32" rx="3" fill="#bbf7d0" stroke="#16a34a" stroke-width="1.5"/>
+                <text x="92" y="61" text-anchor="middle" font-family="Poppins, sans-serif" font-size="14" font-weight="700" fill="#15803d">✓</text>
+
+                <rect x="6" y="76" width="32" height="32" rx="3" fill="#e2e8f0"/>
+                <rect x="41" y="76" width="32" height="32" rx="3" fill="#e2e8f0"/>
+                <rect x="76" y="76" width="32" height="32" rx="3" fill="#e2e8f0"/>
+              </svg>
+            </div>
+            <div class="howto-text">
+              <h3>2. Cara Pakai Bendera &amp; Chord</h3>
+              <p>Tandai kotak yang diduga bom dengan <strong>bendera merah</strong> agar tidak terbuka tidak sengaja. Jika jumlah bendera di sekitar angka sudah sesuai (contoh: <strong class="num-sample n1">1</strong> punya 1 bendera), <strong>klik angka itu (Chord)</strong> untuk membuka semua kotak hijau aman sekaligus!</p>
+            </div>
+          </div>
+
+          <!-- Contoh 3: Logika Menebak Bom -->
+          <div class="howto-step">
+            <div class="howto-diagram">
+              <svg viewBox="0 0 114 114" aria-label="Contoh logika menebak bom di sudut">
+                <rect x="3" y="3" width="108" height="108" rx="6" fill="#64748b"/>
+                <!-- Baris 1 -->
+                <rect x="6" y="6" width="32" height="32" rx="3" fill="#fecaca" stroke="#dc2626" stroke-width="2"/>
+                <line x1="17" y1="12" x2="17" y2="30" stroke="#111827" stroke-width="2.4" stroke-linecap="round"/>
+                <polygon points="17,12 29,17.5 17,23" fill="#ef4444"/>
+                <rect x="41" y="6" width="32" height="32" rx="3" fill="#e2e8f0"/>
+                <text x="57" y="29" text-anchor="middle" font-family="Poppins, sans-serif" font-weight="800" font-size="19" fill="#0000ff">1</text>
+                <rect x="76" y="6" width="32" height="32" rx="3" fill="#e2e8f0"/>
+                <!-- Baris 2 -->
+                <rect x="6" y="41" width="32" height="32" rx="3" fill="#e2e8f0"/>
+                <text x="22" y="64" text-anchor="middle" font-family="Poppins, sans-serif" font-weight="800" font-size="19" fill="#0000ff">1</text>
+                <rect x="41" y="41" width="32" height="32" rx="3" fill="#e2e8f0"/>
+                <text x="57" y="64" text-anchor="middle" font-family="Poppins, sans-serif" font-weight="800" font-size="19" fill="#0000ff">1</text>
+                <rect x="76" y="41" width="32" height="32" rx="3" fill="#e2e8f0"/>
+                <!-- Baris 3 -->
+                <rect x="6" y="76" width="32" height="32" rx="3" fill="#bbf7d0" stroke="#16a34a" stroke-width="1.5"/>
+                <text x="22" y="96" text-anchor="middle" font-family="Poppins, sans-serif" font-size="14" font-weight="700" fill="#15803d">✓</text>
+                <rect x="41" y="76" width="32" height="32" rx="3" fill="#bbf7d0" stroke="#16a34a" stroke-width="1.5"/>
+                <text x="57" y="96" text-anchor="middle" font-family="Poppins, sans-serif" font-size="14" font-weight="700" fill="#15803d">✓</text>
+                <rect x="76" y="76" width="32" height="32" rx="3" fill="#e2e8f0"/>
+              </svg>
+            </div>
+            <div class="howto-text">
+              <h3>3. Contoh Logika Menebak Bom</h3>
+              <p>Lihat angka <strong class="num-sample n1">1</strong> di tengah: ia hanya menyentuh <strong>1 kotak tertutup</strong> di pojok kiri atas, jadi pojok itu <strong>pasti bom!</strong> Setelah ditandai, angka <strong>1</strong> di bawahnya sudah terpenuhi sehingga kotak hijau (✓) pasti aman dibuka.</p>
+            </div>
+          </div>
+        </div>
+
+        <div class="howto-controls-box">
+          <h3>Kontrol Cepat</h3>
+          <ul>
+            <li><strong>Laptop:</strong> Klik kiri buka/chord kotak, klik kanan pasang/lepas bendera.</li>
+            <li><strong>HP:</strong> Gunakan tombol <em>Mode Gali</em> / <em>Mode Bendera</em>, atau <strong>tahan lama</strong> kotak untuk bendera.</li>
+            <li><strong>Keyboard:</strong> <code>P</code> / <code>Esc</code> Pause, <code>F</code> ganti mode, <code>R</code> main ulang.</li>
+          </ul>
+        </div>
+
+        <div class="color-legend">
+          <span class="legend-chip n1">1 Biru</span>
+          <span class="legend-chip n2">2 Hijau</span>
+          <span class="legend-chip n3">3 Merah</span>
+          <span class="legend-chip n4">4 Ungu</span>
+          <span class="legend-chip n5">5 Coklat</span>
+          <span class="legend-chip n6">6 Tosca</span>
+          <span class="legend-chip n7">7 Hitam</span>
+          <span class="legend-chip n8">8 Abu</span>
+        </div>
+      </div>
+
+      <div class="modal-actions">
+        <button type="button" id="btn-howto-ok" class="ui-btn btn-primary">Mengerti, Ayo Main!</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ==================== MODAL KONFIRMASI KUSTOM ==================== -->
+  <div id="confirm-modal" class="modal-backdrop hidden" role="dialog" aria-modal="true" aria-labelledby="confirm-title">
+    <div class="modal-card confirm-card">
+      <h2 id="confirm-title">Konfirmasi</h2>
+      <p id="confirm-message">Apakah Anda yakin?</p>
+      <div class="modal-actions">
+        <button type="button" id="btn-confirm-cancel" class="ui-btn">Batal</button>
+        <button type="button" id="btn-confirm-yes" class="ui-btn btn-danger">Ya, Lanjutkan</button>
+      </div>
+    </div>
+  </div>
+
+  <script src="script.js"></script>
+</body>
+</html>

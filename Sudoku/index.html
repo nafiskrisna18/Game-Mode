@@ -1,0 +1,396 @@
+<!DOCTYPE html>
+<html lang="id" data-theme="light">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>SUDOKU MASTER</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link
+    href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;500;600;700&display=swap"
+    rel="stylesheet"
+  />
+  <link rel="stylesheet" href="style.css" />
+</head>
+<body>
+  <div id="app" class="app">
+    <!-- Top Header -->
+    <header class="app-header">
+      <div class="header-left">
+        <button
+          id="btn-home"
+          class="icon-btn hidden"
+          type="button"
+          aria-label="Kembali ke menu utama"
+          title="Menu Utama"
+        >
+          <svg viewBox="0 0 24 24" aria-hidden="true">
+            <path d="M15 18l-6-6 6-6" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" />
+          </svg>
+        </button>
+        <div class="brand">
+          <span class="brand-badge" aria-hidden="true">9×9</span>
+          <span class="brand-title">SUDOKU MASTER</span>
+        </div>
+      </div>
+
+      <div class="header-actions">
+        <button
+          id="btn-stats"
+          class="icon-btn"
+          type="button"
+          aria-label="Lihat statistik"
+          title="Statistik"
+        >
+          <svg viewBox="0 0 24 24" aria-hidden="true">
+            <path d="M6 9H4.5a2.5 2.5 0 0 1 0-5H6M18 9h1.5a2.5 2.5 0 0 0 0-5H18M6 4h12v5a6 6 0 0 1-12 0V4ZM12 15v5M8 20h8" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" />
+          </svg>
+        </button>
+
+        <button
+          id="btn-sound"
+          class="icon-btn"
+          type="button"
+          aria-label="Suara On"
+          aria-pressed="true"
+          title="Suara On/Off"
+        ></button>
+
+        <button
+          id="btn-theme"
+          class="icon-btn"
+          type="button"
+          aria-label="Ganti ke Mode Gelap"
+          title="Mode Terang/Gelap"
+        ></button>
+      </div>
+    </header>
+
+    <!-- Start Screen -->
+    <main id="screen-start" class="screen screen-start">
+      <section class="hero-card">
+        <div class="hero-logo" aria-hidden="true">
+          <div class="mini-grid">
+            <span>5</span><span></span><span>9</span>
+            <span></span><span>7</span><span></span>
+            <span>3</span><span></span><span>1</span>
+          </div>
+        </div>
+        <h1 class="hero-title">SUDOKU MASTER</h1>
+        <p class="hero-subtitle">
+          Setiap soal dibuat acak dengan algoritma backtracking dan dijamin memiliki tepat 1 jawaban unik.
+        </p>
+
+        <!-- Saved Unfinished Game Card -->
+        <div id="saved-game-card" class="saved-card hidden">
+          <div class="saved-meta">
+            <span class="saved-label">Permainan Tersimpan</span>
+            <span id="saved-game-info" class="saved-info">Sedang • 02:14 • Salah 1/3</span>
+          </div>
+          <div class="saved-actions">
+            <button id="btn-continue" class="btn btn-primary" type="button">
+              LANJUTKAN
+            </button>
+            <button id="btn-new-from-saved" class="btn btn-outline" type="button">
+              MAIN BARU
+            </button>
+          </div>
+        </div>
+
+        <!-- Difficulty Selector -->
+        <div class="section-label">Pilih Tingkat Kesulitan</div>
+        <div id="difficulty-grid" class="difficulty-grid" role="radiogroup" aria-label="Tingkat kesulitan">
+          <button class="diff-card active" type="button" data-diff="easy" role="radio" aria-checked="true">
+            <span class="diff-name">Mudah</span>
+            <span class="diff-clues">40 angka</span>
+          </button>
+          <button class="diff-card" type="button" data-diff="medium" role="radio" aria-checked="false">
+            <span class="diff-name">Sedang</span>
+            <span class="diff-clues">32 angka</span>
+          </button>
+          <button class="diff-card" type="button" data-diff="hard" role="radio" aria-checked="false">
+            <span class="diff-name">Sulit</span>
+            <span class="diff-clues">26 angka</span>
+          </button>
+          <button class="diff-card" type="button" data-diff="expert" role="radio" aria-checked="false">
+            <span class="diff-name">Ahli</span>
+            <span class="diff-clues">22 angka</span>
+          </button>
+        </div>
+
+        <button id="btn-play" class="btn btn-primary btn-play" type="button">
+          MAIN
+        </button>
+      </section>
+
+      <!-- Compact Stats Summary on Start Screen -->
+      <section class="info-card">
+        <h2 class="card-title">Statistik Pemain</h2>
+        <div class="stats-summary-row">
+          <div class="stat-pill">
+            <span class="stat-num" id="stat-start-played">0</span>
+            <span class="stat-lbl">Total Main</span>
+          </div>
+          <div class="stat-pill">
+            <span class="stat-num" id="stat-start-won">0</span>
+            <span class="stat-lbl">Total Menang</span>
+          </div>
+        </div>
+        <div class="best-times-grid">
+          <div class="best-item">
+            <span>Mudah</span>
+            <strong id="stat-start-best-easy">--:--</strong>
+          </div>
+          <div class="best-item">
+            <span>Sedang</span>
+            <strong id="stat-start-best-medium">--:--</strong>
+          </div>
+          <div class="best-item">
+            <span>Sulit</span>
+            <strong id="stat-start-best-hard">--:--</strong>
+          </div>
+          <div class="best-item">
+            <span>Ahli</span>
+            <strong id="stat-start-best-expert">--:--</strong>
+          </div>
+        </div>
+      </section>
+
+      <!-- Beginner Guide -->
+      <section class="info-card">
+        <details class="guide-details" open>
+          <summary class="guide-summary">Cara Bermain untuk Pemula</summary>
+          <ul class="guide-list">
+            <li>Isi seluruh papan <strong>9×9</strong> dengan angka <strong>1–9</strong>.</li>
+            <li>Setiap <strong>baris</strong>, <strong>kolom</strong>, dan <strong>kotak 3×3</strong> tidak boleh memiliki angka yang sama.</li>
+            <li>Angka bawaan berwarna hitam (putih di mode gelap) tidak bisa diubah atau dihapus.</li>
+            <li>Klik kotak untuk menyorot baris, kolom, kotak 3×3, serta semua angka yang sama.</li>
+            <li>Gunakan <strong>Catatan (Pensil)</strong> untuk menulis kandidat angka kecil sebelum menebak pasti.</li>
+            <li>Kamu punya maksimal <strong>3 Petunjuk (Hint)</strong> (berwarna hijau) dan batas <strong>3 kesalahan</strong> sebelum Game Over.</li>
+            <li>Keyboard laptop mendukung angka <strong>1–9</strong>, <strong>Panah</strong> untuk pindah kotak, <strong>Backspace/Delete</strong> hapus, <strong>N</strong> catatan, <strong>U / Ctrl+Z</strong> undo, <strong>H</strong> petunjuk, dan <strong>Spasi</strong> jeda.</li>
+          </ul>
+        </details>
+      </section>
+    </main>
+
+    <!-- Game Screen -->
+    <main id="screen-game" class="screen screen-game hidden">
+      <!-- Game HUD -->
+      <section class="hud-bar" aria-label="Informasi permainan">
+        <div class="hud-item">
+          <span class="hud-label">Tingkat</span>
+          <span id="hud-difficulty" class="hud-value">Mudah</span>
+        </div>
+        <div class="hud-item">
+          <span class="hud-label">Kesalahan</span>
+          <span id="hud-mistakes" class="hud-value hud-mistakes">0/3</span>
+        </div>
+        <div class="hud-item">
+          <span class="hud-label">Petunjuk</span>
+          <span id="hud-hints" class="hud-value hud-hints">3/3</span>
+        </div>
+        <div class="hud-item">
+          <span class="hud-label">Skor</span>
+          <span id="hud-score" class="hud-value hud-score">0</span>
+        </div>
+        <div class="hud-item hud-timer-wrap">
+          <span class="hud-label">Waktu</span>
+          <div class="timer-control">
+            <span id="hud-timer" class="hud-value">00:00</span>
+            <button
+              id="btn-pause"
+              class="pause-mini-btn"
+              type="button"
+              aria-label="Jeda permainan"
+              title="Pause / Lanjutkan"
+            ></button>
+          </div>
+        </div>
+      </section>
+
+      <!-- Sudoku Board -->
+      <div id="board-wrapper" class="board-wrapper">
+        <div id="board" class="board" role="grid" aria-label="Papan Sudoku 9 kali 9"></div>
+
+        <!-- Opaque Pause Overlay to prevent peeking -->
+        <div id="pause-overlay" class="pause-overlay hidden" role="dialog" aria-label="Permainan dijeda">
+          <div class="pause-content">
+            <div class="pause-icon" aria-hidden="true">
+              <svg viewBox="0 0 24 24">
+                <rect x="6" y="5" width="4" height="14" rx="1.2" fill="currentColor" />
+                <rect x="14" y="5" width="4" height="14" rx="1.2" fill="currentColor" />
+              </svg>
+            </div>
+            <h2>Permainan Dijeda</h2>
+            <p>Papan disembunyikan agar permainan tetap adil.</p>
+            <button id="btn-resume" class="btn btn-primary" type="button">
+              LANJUTKAN
+            </button>
+          </div>
+        </div>
+      </div>
+
+      <!-- Tool Actions -->
+      <section class="action-bar" aria-label="Aksi permainan">
+        <button id="btn-undo" class="action-btn" type="button" disabled>
+          <svg viewBox="0 0 24 24" aria-hidden="true">
+            <path d="M9 14L4 9l5-5" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" />
+            <path d="M20 20v-7a4 4 0 0 0-4-4H4" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" />
+          </svg>
+          <span>Undo</span>
+        </button>
+
+        <button id="btn-erase" class="action-btn" type="button">
+          <svg viewBox="0 0 24 24" aria-hidden="true">
+            <path d="m7 21-4.3-4.3c-1-1-1-2.5 0-3.4l9.6-9.6c1-1 2.5-1 3.4 0l5.6 5.6c1 1 1 2.5 0 3.4L13 21M22 21H7M5 11l9 9" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" />
+          </svg>
+          <span>Hapus</span>
+        </button>
+
+        <button id="btn-notes" class="action-btn" type="button" aria-pressed="false">
+          <span id="notes-badge" class="action-badge">OFF</span>
+          <svg viewBox="0 0 24 24" aria-hidden="true">
+            <path d="M12 20h9M16.5 3.5a2.1 2.1 0 0 1 3 3L7 19l-4 1 1-4Z" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" />
+          </svg>
+          <span>Catatan</span>
+        </button>
+
+        <button id="btn-hint" class="action-btn" type="button">
+          <span id="hint-badge" class="action-badge hint-count">3</span>
+          <svg viewBox="0 0 24 24" aria-hidden="true">
+            <path d="M9 18h6M10 22h4M12 2a7 7 0 0 0-4 12.7c.6.5 1 1.2 1 2v.3h6v-.3c0-.8.4-1.5 1-2A7 7 0 0 0 12 2Z" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" />
+          </svg>
+          <span>Petunjuk</span>
+        </button>
+      </section>
+
+      <!-- Number Keypad 1-9 -->
+      <section id="keypad" class="keypad" aria-label="Tombol angka 1 sampai 9"></section>
+    </main>
+  </div>
+
+  <!-- Win Modal -->
+  <div id="modal-win" class="modal-backdrop hidden" role="dialog" aria-modal="true" aria-labelledby="win-title">
+    <div class="modal-card modal-win">
+      <div class="modal-trophy" aria-hidden="true">🏆</div>
+      <div id="win-badge-record" class="record-badge hidden">Rekor Waktu Baru!</div>
+      <h2 id="win-title" class="modal-title">Selamat, Kamu Menang!</h2>
+      <p class="modal-subtitle">Papan <span id="win-diff">Mudah</span> berhasil diselesaikan.</p>
+
+      <div class="result-grid">
+        <div class="result-box">
+          <span>Waktu Selesai</span>
+          <strong id="win-time">00:00</strong>
+        </div>
+        <div class="result-box">
+          <span>Kesalahan</span>
+          <strong id="win-mistakes">0/3</strong>
+        </div>
+        <div class="result-box">
+          <span>Petunjuk Dipakai</span>
+          <strong id="win-hints">0/3</strong>
+        </div>
+        <div class="result-box result-highlight">
+          <span>Skor Akhir</span>
+          <strong id="win-score">0</strong>
+        </div>
+      </div>
+
+      <p id="win-breakdown" class="score-breakdown"></p>
+
+      <div class="modal-actions">
+        <button id="btn-play-again" class="btn btn-primary" type="button">MAIN LAGI</button>
+        <button id="btn-change-diff" class="btn btn-outline" type="button">GANTI TINGKAT</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Game Over Modal -->
+  <div id="modal-gameover" class="modal-backdrop hidden" role="dialog" aria-modal="true" aria-labelledby="over-title">
+    <div class="modal-card modal-gameover">
+      <div class="modal-icon-danger" aria-hidden="true">✕</div>
+      <h2 id="over-title" class="modal-title">Game Over</h2>
+      <p class="modal-subtitle">Kamu telah mencapai batas 3 kesalahan.</p>
+
+      <div class="result-grid result-grid-3">
+        <div class="result-box">
+          <span>Tingkat</span>
+          <strong id="over-diff">Mudah</strong>
+        </div>
+        <div class="result-box">
+          <span>Waktu</span>
+          <strong id="over-time">00:00</strong>
+        </div>
+        <div class="result-box">
+          <span>Skor</span>
+          <strong id="over-score">0</strong>
+        </div>
+      </div>
+
+      <div class="modal-actions">
+        <button id="btn-retry-same" class="btn btn-primary" type="button">COBA LAGI</button>
+        <button id="btn-new-puzzle" class="btn btn-outline" type="button">SOAL BARU</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Statistics Modal -->
+  <div id="modal-stats" class="modal-backdrop hidden" role="dialog" aria-modal="true" aria-labelledby="stats-title">
+    <div class="modal-card">
+      <div class="modal-header-row">
+        <h2 id="stats-title" class="modal-title">Statistik</h2>
+        <button id="btn-close-stats" class="icon-btn" type="button" aria-label="Tutup statistik">
+          <svg viewBox="0 0 24 24" aria-hidden="true">
+            <path d="M18 6L6 18M6 6l12 12" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" />
+          </svg>
+        </button>
+      </div>
+
+      <div class="result-grid result-grid-3">
+        <div class="result-box">
+          <span>Total Main</span>
+          <strong id="stats-played">0</strong>
+        </div>
+        <div class="result-box">
+          <span>Total Menang</span>
+          <strong id="stats-won">0</strong>
+        </div>
+        <div class="result-box">
+          <span>Rasio Menang</span>
+          <strong id="stats-winrate">0%</strong>
+        </div>
+      </div>
+
+      <div class="section-label stats-sub">Waktu Tercepat</div>
+      <div class="best-times-list">
+        <div class="best-row"><span>Mudah (40 angka)</span><strong id="stats-best-easy">--:--</strong></div>
+        <div class="best-row"><span>Sedang (32 angka)</span><strong id="stats-best-medium">--:--</strong></div>
+        <div class="best-row"><span>Sulit (26 angka)</span><strong id="stats-best-hard">--:--</strong></div>
+        <div class="best-row"><span>Ahli (22 angka)</span><strong id="stats-best-expert">--:--</strong></div>
+      </div>
+
+      <div class="stats-footer">
+        <button id="btn-reset-stats" class="btn btn-text-danger" type="button">
+          Reset Statistik
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Loading Overlay -->
+  <div id="loading-overlay" class="loading-overlay hidden" role="status" aria-live="polite">
+    <div class="loading-box">
+      <div class="spinner" aria-hidden="true"></div>
+      <span id="loading-text">Menyusun soal unik...</span>
+    </div>
+  </div>
+
+  <!-- Confetti Canvas -->
+  <canvas id="confetti-canvas" class="confetti-canvas" aria-hidden="true"></canvas>
+
+  <!-- Toast Notification -->
+  <div id="toast" class="toast hidden" role="status" aria-live="polite"></div>
+
+  <script src="script.js"></script>
+</body>
+</html>

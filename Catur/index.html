@@ -1,0 +1,398 @@
+<!DOCTYPE html>
+<html lang="id" data-theme="dark" data-board="wood">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+  <title>CATUR MASTER</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <div id="app" class="app-shell">
+
+    <!-- ==================== LAYAR MENU AWAL ==================== -->
+    <section id="start-screen" class="start-screen" aria-label="Menu Utama">
+      <div class="start-card">
+        <div class="start-topbar">
+          <div class="brand-badge">
+            <span class="brand-icon" aria-hidden="true">&#9818;&#65038;</span>
+            <div>
+              <h1 class="brand-title">CATUR MASTER</h1>
+              <p class="brand-subtitle">Catur Klasik · Logika Resmi FIDE · Offline</p>
+            </div>
+          </div>
+          <div class="topbar-icons">
+            <button id="btn-menu-sound" class="icon-btn" type="button" title="Suara On/Off" aria-label="Toggle Suara"></button>
+            <button id="btn-menu-theme" class="icon-btn" type="button" title="Mode Gelap/Terang" aria-label="Toggle Mode Gelap Terang"></button>
+          </div>
+        </div>
+
+        <!-- Pilih Mode Permainan -->
+        <div class="setup-group">
+          <label class="group-label">Mode Permainan</label>
+          <div class="segmented-2">
+            <button class="seg-btn active" type="button" data-mode="ai">
+              <span class="seg-title">Lawan Komputer</span>
+              <span class="seg-desc">AI Minimax Alpha-Beta</span>
+            </button>
+            <button class="seg-btn" type="button" data-mode="pvp">
+              <span class="seg-title">2 Pemain</span>
+              <span class="seg-desc">Bergantian di 1 perangkat</span>
+            </button>
+          </div>
+        </div>
+
+        <!-- Opsi Khusus Lawan Komputer -->
+        <div id="ai-options" class="ai-options">
+          <div class="setup-row">
+            <div class="setup-group flex-1">
+              <label class="group-label">Main Sebagai</label>
+              <div class="pill-row">
+                <button class="pill-btn active" type="button" data-color="w">&#9818;&#65038; Putih</button>
+                <button class="pill-btn" type="button" data-color="b">&#9818;&#65038; Hitam</button>
+              </div>
+            </div>
+            <div class="setup-group flex-1">
+              <label class="group-label">Kesulitan AI</label>
+              <div class="pill-row">
+                <button class="pill-btn" type="button" data-diff="easy">Mudah</button>
+                <button class="pill-btn active" type="button" data-diff="medium">Sedang</button>
+                <button class="pill-btn" type="button" data-diff="hard">Sulit</button>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Waktu & Tema Papan -->
+        <div class="setup-group">
+          <label class="group-label">Kontrol Waktu</label>
+          <div class="pill-row wrap">
+            <button class="pill-btn" type="button" data-time="0">Tanpa Batas</button>
+            <button class="pill-btn" type="button" data-time="180">3 Menit</button>
+            <button class="pill-btn active" type="button" data-time="300">5 Menit</button>
+            <button class="pill-btn" type="button" data-time="600">10 Menit</button>
+          </div>
+        </div>
+
+        <div class="setup-group">
+          <label class="group-label">Tema Papan</label>
+          <div class="theme-grid">
+            <button class="board-theme-btn active" type="button" data-board-theme="wood">
+              <span class="swatch swatch-wood" aria-hidden="true"></span>
+              <span>Coklat Kayu</span>
+            </button>
+            <button class="board-theme-btn" type="button" data-board-theme="green">
+              <span class="swatch swatch-green" aria-hidden="true"></span>
+              <span>Hijau Putih</span>
+            </button>
+            <button class="board-theme-btn" type="button" data-board-theme="blue">
+              <span class="swatch swatch-blue" aria-hidden="true"></span>
+              <span>Biru Abu</span>
+            </button>
+          </div>
+        </div>
+
+        <!-- Opsi Putar Papan -->
+        <div class="toggle-row">
+          <div>
+            <div class="toggle-title">Putar Papan Otomatis</div>
+            <div id="rotate-hint" class="toggle-desc">Mode 2 Pemain: papan otomatis berputar mengikuti giliran</div>
+          </div>
+          <label class="switch">
+            <input type="checkbox" id="chk-menu-rotate">
+            <span class="slider"></span>
+          </label>
+        </div>
+
+        <!-- Statistik Ringkas -->
+        <div class="menu-stats">
+          <div class="stat-mini">
+            <span class="stat-val" id="m-stat-total">0</span>
+            <span class="stat-lbl">Main</span>
+          </div>
+          <div class="stat-mini win">
+            <span class="stat-val" id="m-stat-win">0</span>
+            <span class="stat-lbl">Menang</span>
+          </div>
+          <div class="stat-mini lose">
+            <span class="stat-val" id="m-stat-lose">0</span>
+            <span class="stat-lbl">Kalah</span>
+          </div>
+          <div class="stat-mini draw">
+            <span class="stat-val" id="m-stat-draw">0</span>
+            <span class="stat-lbl">Remis</span>
+          </div>
+        </div>
+
+        <div class="start-actions">
+          <button id="btn-start-game" class="btn btn-primary btn-lg" type="button">MULAI MAIN</button>
+          <button id="btn-menu-howto" class="btn btn-secondary" type="button">Cara Bermain</button>
+        </div>
+      </div>
+    </section>
+
+    <!-- ==================== LAYAR PERMAINAN ==================== -->
+    <main id="game-screen" class="game-screen hidden" aria-label="Area Permainan">
+      <header class="game-header">
+        <div class="header-left">
+          <span class="header-logo" aria-hidden="true">&#9818;&#65038;</span>
+          <span class="header-title">CATUR MASTER</span>
+          <span id="header-mode-badge" class="mode-badge">Lawan AI</span>
+        </div>
+        <div class="header-right">
+          <button id="btn-howto" class="btn btn-ghost btn-sm" type="button">Cara Bermain</button>
+          <button id="btn-sound-toggle" class="icon-btn btn-sm-icon" type="button" title="Suara On/Off" aria-label="Toggle Suara"></button>
+          <button id="btn-dark-toggle" class="icon-btn btn-sm-icon" type="button" title="Mode Gelap/Terang" aria-label="Toggle Mode Gelap Terang"></button>
+          <button id="btn-menu" class="btn btn-ghost btn-sm" type="button">Menu</button>
+        </div>
+      </header>
+
+      <div class="game-layout">
+        <!-- Kolom Papan -->
+        <div class="board-column">
+          <!-- Strip Pemain Atas -->
+          <div id="player-top" class="player-strip">
+            <div class="player-meta">
+              <span id="dot-top" class="player-dot"></span>
+              <div class="player-info">
+                <div class="player-name-row">
+                  <span id="name-top" class="player-name">Komputer</span>
+                  <span id="adv-top" class="material-adv hidden"></span>
+                </div>
+                <div id="captured-top" class="captured-tray" aria-label="Bidak dimakan"></div>
+              </div>
+            </div>
+            <div id="clock-top" class="player-clock">05:00</div>
+          </div>
+
+          <!-- Wadah Papan 8x8 -->
+          <div class="board-wrapper">
+            <div id="board" class="chess-board" role="grid" aria-label="Papan Catur 8 kali 8"></div>
+            <div id="check-banner" class="check-banner hidden" role="alert">SKAK!</div>
+          </div>
+
+          <!-- Strip Pemain Bawah -->
+          <div id="player-bottom" class="player-strip">
+            <div class="player-meta">
+              <span id="dot-bottom" class="player-dot"></span>
+              <div class="player-info">
+                <div class="player-name-row">
+                  <span id="name-bottom" class="player-name">Anda</span>
+                  <span id="adv-bottom" class="material-adv hidden"></span>
+                </div>
+                <div id="captured-bottom" class="captured-tray" aria-label="Bidak dimakan"></div>
+              </div>
+            </div>
+            <div id="clock-bottom" class="player-clock">05:00</div>
+          </div>
+        </div>
+
+        <!-- Panel Samping -->
+        <aside class="side-panel">
+          <!-- Kartu Status & Giliran -->
+          <div class="panel-card status-card">
+            <div class="turn-row">
+              <span id="turn-indicator" class="turn-chip white"></span>
+              <div class="turn-text-wrap">
+                <div id="turn-label" class="turn-label">Giliran Putih</div>
+                <div id="status-badge" class="status-badge">Permainan berjalan</div>
+              </div>
+            </div>
+            <div id="ai-thinking" class="ai-thinking hidden">
+              <span class="spinner" aria-hidden="true"></span>
+              <span>Komputer sedang berpikir...</span>
+            </div>
+          </div>
+
+          <!-- Pengaturan Waktu & Tema Cepat -->
+          <div class="panel-card compact-card">
+            <div class="inline-setting">
+              <label for="select-time-control" class="setting-label">Waktu</label>
+              <select id="select-time-control" class="select-input">
+                <option value="0">Tanpa Batas</option>
+                <option value="180">3 Menit</option>
+                <option value="300" selected>5 Menit</option>
+                <option value="600">10 Menit</option>
+              </select>
+            </div>
+            <div class="inline-setting">
+              <span class="setting-label">Tema</span>
+              <div class="theme-mini-row">
+                <button class="theme-dot wood active" type="button" data-board-theme="wood" title="Coklat Kayu" aria-label="Tema Coklat Kayu"></button>
+                <button class="theme-dot green" type="button" data-board-theme="green" title="Hijau Putih" aria-label="Tema Hijau Putih"></button>
+                <button class="theme-dot blue" type="button" data-board-theme="blue" title="Biru Abu" aria-label="Tema Biru Abu"></button>
+              </div>
+            </div>
+          </div>
+
+          <!-- Tombol Aksi -->
+          <div class="panel-card actions-card">
+            <div class="actions-grid">
+              <button id="btn-new-game" class="btn btn-primary btn-sm" type="button">Permainan Baru</button>
+              <button id="btn-undo" class="btn btn-secondary btn-sm" type="button">Undo</button>
+              <button id="btn-flip-board" class="btn btn-secondary btn-sm" type="button">Putar Papan</button>
+              <button id="btn-sound-panel" class="btn btn-secondary btn-sm" type="button">Suara: ON</button>
+              <button id="btn-offer-draw" class="btn btn-secondary btn-sm hidden" type="button">Tawaran Remis</button>
+              <button id="btn-resign" class="btn btn-danger btn-sm" type="button">Menyerah</button>
+            </div>
+          </div>
+
+          <!-- Riwayat Langkah -->
+          <div class="panel-card history-card">
+            <div class="card-head">
+              <h3>Riwayat Langkah</h3>
+              <span id="move-count-badge" class="count-pill">0 langkah</span>
+            </div>
+            <div id="move-list" class="move-list" role="log" aria-live="polite">
+              <div class="empty-history">Belum ada langkah</div>
+            </div>
+          </div>
+
+          <!-- Statistik Lawan Komputer -->
+          <div class="panel-card stats-card">
+            <div class="card-head">
+              <h3>Statistik vs Komputer</h3>
+              <button id="btn-reset-stats" class="link-btn" type="button">Reset</button>
+            </div>
+            <div class="stats-grid">
+              <div class="stat-box">
+                <span class="stat-num" id="p-stat-total">0</span>
+                <span class="stat-name">Total</span>
+              </div>
+              <div class="stat-box win">
+                <span class="stat-num" id="p-stat-win">0</span>
+                <span class="stat-name">Menang</span>
+              </div>
+              <div class="stat-box lose">
+                <span class="stat-num" id="p-stat-lose">0</span>
+                <span class="stat-name">Kalah</span>
+              </div>
+              <div class="stat-box draw">
+                <span class="stat-num" id="p-stat-draw">0</span>
+                <span class="stat-name">Remis</span>
+              </div>
+            </div>
+          </div>
+        </aside>
+      </div>
+    </main>
+  </div>
+
+  <!-- ==================== MODAL PROMOSI PION ==================== -->
+  <div id="promotion-modal" class="modal-backdrop hidden" role="dialog" aria-modal="true" aria-labelledby="promo-title">
+    <div class="modal-box promo-box">
+      <h2 id="promo-title" class="modal-title">Promosi Pion</h2>
+      <p class="modal-sub">Pilih bidak pengganti pion Anda:</p>
+      <div id="promo-choices" class="promo-choices"></div>
+      <button id="btn-promo-cancel" class="btn btn-ghost btn-sm mt-12" type="button">Batal</button>
+    </div>
+  </div>
+
+  <!-- ==================== MODAL KONFIRMASI / TAWARAN REMIS ==================== -->
+  <div id="confirm-modal" class="modal-backdrop hidden" role="dialog" aria-modal="true" aria-labelledby="confirm-title">
+    <div class="modal-box">
+      <h2 id="confirm-title" class="modal-title">Konfirmasi</h2>
+      <p id="confirm-message" class="modal-sub"></p>
+      <div class="modal-actions">
+        <button id="btn-confirm-cancel" class="btn btn-secondary" type="button">Batal</button>
+        <button id="btn-confirm-ok" class="btn btn-primary" type="button">Ya</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ==================== MODAL AKHIR PERMAINAN ==================== -->
+  <div id="gameover-modal" class="modal-backdrop hidden" role="dialog" aria-modal="true" aria-labelledby="gameover-title">
+    <div class="modal-box gameover-box">
+      <div id="gameover-icon" class="gameover-icon" aria-hidden="true">&#9818;&#65038;</div>
+      <h2 id="gameover-title" class="modal-title">PERMAINAN SELESAI</h2>
+      <p id="gameover-reason" class="gameover-reason">Skakmat</p>
+      <div class="gameover-summary">
+        <div class="summary-item">
+          <span class="summary-label">Total Langkah</span>
+          <span id="gameover-moves" class="summary-val">0</span>
+        </div>
+        <div class="summary-item">
+          <span class="summary-label">Mode</span>
+          <span id="gameover-mode" class="summary-val">Lawan AI</span>
+        </div>
+      </div>
+      <div id="gameover-stats" class="menu-stats compact-stats hidden">
+        <div class="stat-mini">
+          <span class="stat-val" id="g-stat-total">0</span>
+          <span class="stat-lbl">Main</span>
+        </div>
+        <div class="stat-mini win">
+          <span class="stat-val" id="g-stat-win">0</span>
+          <span class="stat-lbl">Menang</span>
+        </div>
+        <div class="stat-mini lose">
+          <span class="stat-val" id="g-stat-lose">0</span>
+          <span class="stat-lbl">Kalah</span>
+        </div>
+        <div class="stat-mini draw">
+          <span class="stat-val" id="g-stat-draw">0</span>
+          <span class="stat-lbl">Remis</span>
+        </div>
+      </div>
+      <div class="gameover-actions">
+        <button id="btn-play-again" class="btn btn-primary btn-lg" type="button">MAIN LAGI</button>
+        <button id="btn-back-menu" class="btn btn-secondary" type="button">KEMBALI KE MENU</button>
+        <button id="btn-inspect-board" class="btn btn-ghost btn-sm" type="button">Lihat Papan</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ==================== MODAL CARA BERMAIN ==================== -->
+  <div id="howto-modal" class="modal-backdrop hidden" role="dialog" aria-modal="true" aria-labelledby="howto-title">
+    <div class="modal-box howto-box">
+      <div class="howto-header">
+        <h2 id="howto-title" class="modal-title">Cara Bermain Catur</h2>
+        <button id="btn-close-howto" class="icon-btn btn-sm-icon" type="button" aria-label="Tutup">&times;</button>
+      </div>
+      <div class="howto-content">
+        <p class="howto-intro">
+          Tujuan permainan adalah membuat <strong>Skakmat</strong> terhadap Raja lawan (Raja terancam dan tidak memiliki langkah penyelamatan). Putih selalu jalan lebih dulu.
+        </p>
+
+        <h3 class="howto-section-title">Gerakan Setiap Bidak</h3>
+        <div id="howto-pieces-grid" class="howto-grid"></div>
+
+        <h3 class="howto-section-title">Aturan Khusus</h3>
+        <div class="rules-list">
+          <div class="rule-item">
+            <strong>Rokade (O-O / O-O-O)</strong>
+            <span>Raja bergeser 2 kotak ke arah Benteng lalu Benteng melompati Raja. Syarat: keduanya belum pernah bergerak, jalur kosong, Raja tidak sedang skak dan tidak melewati/mendarat di kotak yang diserang.</span>
+          </div>
+          <div class="rule-item">
+            <strong>En Passant</strong>
+            <span>Jika pion lawan langsung maju 2 kotak melewati kotak diagonal pion Anda, Anda bisa langsung memakannya tepat di langkah berikutnya ke kotak yang dilewati tersebut.</span>
+          </div>
+          <div class="rule-item">
+            <strong>Promosi Pion</strong>
+            <span>Saat pion mencapai baris paling ujung (baris 8 untuk Putih, baris 1 untuk Hitam), wajib berubah menjadi Ratu/Menteri, Benteng, Gajah, atau Kuda.</span>
+          </div>
+          <div class="rule-item">
+            <strong>Skak, Skakmat &amp; Remis</strong>
+            <span>Raja yang terancam akan berkedip merah (<em>SKAK</em>). Permainan berakhir <em>Remis</em> jika terjadi Pat/Stalemate, bidak tidak cukup untuk skakmat, pengulangan posisi 3 kali, atau kesepakatan remis di mode 2 pemain.</span>
+          </div>
+        </div>
+        <div class="legend-row">
+          <span><i class="leg-dot"></i> Kotak langkah sah</span>
+          <span><i class="leg-ring"></i> Bidak lawan dapat dimakan</span>
+          <span><i class="leg-yellow"></i> Langkah terakhir</span>
+        </div>
+      </div>
+      <div class="howto-footer">
+        <button id="btn-howto-done" class="btn btn-primary" type="button">Mengerti, Mulai!</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Toast Notifikasi -->
+  <div id="toast" class="toast hidden" role="status" aria-live="polite"></div>
+
+  <script src="script.js"></script>
+</body>
+</html>

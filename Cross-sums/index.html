@@ -1,0 +1,496 @@
+<!DOCTYPE html>
+<html lang="id" data-theme="light">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
+  <title>CROSS SUMS MASTER — Game Kakuro</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="style.css" />
+</head>
+<body>
+  <canvas id="confettiCanvas" aria-hidden="true"></canvas>
+
+  <div class="app-shell">
+    <!-- ==================== LAYAR AWAL ==================== -->
+    <section id="startScreen" class="screen start-screen" aria-label="Layar Awal">
+      <header class="top-bar home-top-bar">
+        <div class="brand-chip">
+          <svg class="brand-mini-icon" viewBox="0 0 36 36" aria-hidden="true">
+            <rect width="36" height="36" rx="8" fill="#0d1117" />
+            <line x1="0" y1="0" x2="36" y2="36" stroke="#94a3b8" stroke-width="2" />
+            <text x="24" y="15" text-anchor="middle" fill="#38bdf8" font-size="11" font-weight="800" font-family="Poppins, sans-serif">16</text>
+            <text x="12" y="29" text-anchor="middle" fill="#f8fafc" font-size="11" font-weight="800" font-family="Poppins, sans-serif">23</text>
+          </svg>
+          <span>KAKURO PUZZLE</span>
+        </div>
+        <div class="icon-group">
+          <button id="homeSoundBtn" class="icon-btn" type="button" title="Suara" aria-label="Aktifkan atau matikan suara"></button>
+          <button id="homeThemeBtn" class="icon-btn" type="button" title="Mode Gelap/Terang" aria-label="Ganti tema gelap atau terang"></button>
+          <button id="homeStatsBtn" class="icon-btn" type="button" title="Statistik" aria-label="Lihat statistik">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M18 20V10"/><path d="M12 20V4"/><path d="M6 20v-6"/></svg>
+          </button>
+          <button id="homeSettingsBtn" class="icon-btn" type="button" title="Pengaturan" aria-label="Buka pengaturan">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 1 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 1 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 1 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9c.26.6.85 1 1.51 1H21a2 2 0 1 1 0 4h-.09c-.66 0-1.25.4-1.51 1z"/></svg>
+          </button>
+        </div>
+      </header>
+
+      <div class="hero-card">
+        <div class="hero-badge">TEKA-TEKI LOGIKA ANGKA</div>
+        <h1 class="game-title">CROSS SUMS <span>MASTER</span></h1>
+        <p class="game-subtitle">Isi kotak putih dengan angka 1–9 tanpa berulang agar jumlah ke kanan dan ke bawah sesuai petunjuk.</p>
+
+        <!-- Kartu Lanjutkan Permainan Tersimpan -->
+        <div id="savedGameCard" class="saved-card hidden">
+          <div class="saved-meta">
+            <span class="saved-dot"></span>
+            <div>
+              <strong>Permainan Belum Selesai</strong>
+              <p id="savedGameInfo">Mudah • 0% • 00:00</p>
+            </div>
+          </div>
+          <div class="saved-actions">
+            <button id="btnContinue" class="btn btn-success" type="button">LANJUTKAN</button>
+            <button id="btnNewFromSave" class="btn btn-outline" type="button">MAIN BARU</button>
+          </div>
+        </div>
+
+        <div class="section-label">Pilih Tingkat Kesulitan</div>
+        <div id="diffGrid" class="diff-grid" role="radiogroup" aria-label="Tingkat Kesulitan">
+          <button class="diff-btn active" type="button" data-diff="easy">
+            <span class="diff-name">Mudah</span>
+            <span class="diff-info">6×6 • 2–3 kotak</span>
+          </button>
+          <button class="diff-btn" type="button" data-diff="medium">
+            <span class="diff-name">Sedang</span>
+            <span class="diff-info">8×8 • 2–4 kotak</span>
+          </button>
+          <button class="diff-btn" type="button" data-diff="hard">
+            <span class="diff-name">Sulit</span>
+            <span class="diff-info">10×10 • maks 5 kotak</span>
+          </button>
+          <button class="diff-btn" type="button" data-diff="expert">
+            <span class="diff-name">Ahli</span>
+            <span class="diff-info">12×12 • tantangan penuh</span>
+          </button>
+        </div>
+
+        <button id="btnPlay" class="btn btn-primary btn-play" type="button">
+          <svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M8 5.14v14l11-7-11-7z"/></svg>
+          <span>MAIN</span>
+        </button>
+      </div>
+
+      <!-- Cara Bermain Bergambar langsung di Layar Awal -->
+      <article class="card tutorial-card">
+        <div class="tutorial-header">
+          <h2>Cara Bermain untuk Pemula</h2>
+          <button id="btnOpenHelpHome" class="link-btn" type="button">Panduan Lengkap</button>
+        </div>
+
+        <div class="tutorial-diagrams">
+          <!-- Diagram 1: Arti Garis Diagonal -->
+          <div class="diagram-box">
+            <svg class="tutorial-svg" viewBox="0 0 220 120" role="img" aria-label="Arti angka kanan atas dan kiri bawah pada kotak hitam petunjuk">
+              <defs>
+                <marker id="arrBlue" markerWidth="6" markerHeight="6" refX="5" refY="3" orient="auto">
+                  <path d="M0,0 L6,3 L0,6 Z" fill="#2563eb" />
+                </marker>
+                <marker id="arrAmber" markerWidth="6" markerHeight="6" refX="5" refY="3" orient="auto">
+                  <path d="M0,0 L6,3 L0,6 Z" fill="#d97706" />
+                </marker>
+              </defs>
+              <!-- Kotak hitam diagonal -->
+              <rect x="74" y="20" width="72" height="72" rx="6" fill="#0d1117" stroke="#334155" stroke-width="2" />
+              <line x1="74" y1="20" x2="146" y2="92" stroke="#94a3b8" stroke-width="2" />
+              <text x="128" y="47" text-anchor="middle" fill="#60a5fa" font-size="18" font-weight="800" font-family="Poppins, sans-serif">16</text>
+              <text x="92" y="79" text-anchor="middle" fill="#fbbf24" font-size="18" font-weight="800" font-family="Poppins, sans-serif">23</text>
+              <!-- Panah kanan -->
+              <line x1="149" y1="40" x2="188" y2="40" stroke="#2563eb" stroke-width="2.5" marker-end="url(#arrBlue)" />
+              <text x="180" y="28" text-anchor="middle" fill="currentColor" font-size="10" font-weight="700" font-family="Poppins, sans-serif">Kanan</text>
+              <!-- Panah bawah -->
+              <line x1="92" y1="95" x2="92" y2="115" stroke="#d97706" stroke-width="2.5" marker-end="url(#arrAmber)" />
+              <text x="38" y="84" text-anchor="middle" fill="currentColor" font-size="10" font-weight="700" font-family="Poppins, sans-serif">Bawah</text>
+              <line x1="58" y1="79" x2="71" y2="79" stroke="#d97706" stroke-width="1.5" stroke-dasharray="2,2" />
+            </svg>
+            <p><strong>Kanan atas</strong> = jumlah ke <em>kanan</em>.<br /><strong>Kiri bawah</strong> = jumlah ke <em>bawah</em>.</p>
+          </div>
+
+          <!-- Diagram 2: Contoh Mini 3x3 Valid -->
+          <div class="diagram-box">
+            <svg class="tutorial-svg" viewBox="0 0 180 126" role="img" aria-label="Contoh papan mini Kakuro yang benar">
+              <!-- Baris 0 -->
+              <rect x="27" y="6" width="42" height="38" fill="#0d1117" stroke="#334155" />
+              <rect x="69" y="6" width="42" height="38" fill="#0d1117" stroke="#334155" />
+              <line x1="69" y1="6" x2="111" y2="44" stroke="#94a3b8" stroke-width="1.5" />
+              <text x="80" y="37" text-anchor="middle" fill="#fbbf24" font-size="12" font-weight="700" font-family="Poppins, sans-serif">10</text>
+              <rect x="111" y="6" width="42" height="38" fill="#0d1117" stroke="#334155" />
+              <line x1="111" y1="6" x2="153" y2="44" stroke="#94a3b8" stroke-width="1.5" />
+              <text x="122" y="37" text-anchor="middle" fill="#fbbf24" font-size="12" font-weight="700" font-family="Poppins, sans-serif">17</text>
+
+              <!-- Baris 1 -->
+              <rect x="27" y="44" width="42" height="38" fill="#0d1117" stroke="#334155" />
+              <line x1="27" y1="44" x2="69" y2="82" stroke="#94a3b8" stroke-width="1.5" />
+              <text x="58" y="60" text-anchor="middle" fill="#60a5fa" font-size="12" font-weight="700" font-family="Poppins, sans-serif">16</text>
+              <rect x="69" y="44" width="42" height="38" fill="#ffffff" stroke="#94a3b8" />
+              <text x="90" y="70" text-anchor="middle" fill="#0f172a" font-size="18" font-weight="700" font-family="Poppins, sans-serif">7</text>
+              <rect x="111" y="44" width="42" height="38" fill="#ffffff" stroke="#94a3b8" />
+              <text x="132" y="70" text-anchor="middle" fill="#0f172a" font-size="18" font-weight="700" font-family="Poppins, sans-serif">9</text>
+
+              <!-- Baris 2 -->
+              <rect x="27" y="82" width="42" height="38" fill="#0d1117" stroke="#334155" />
+              <line x1="27" y1="82" x2="69" y2="120" stroke="#94a3b8" stroke-width="1.5" />
+              <text x="58" y="98" text-anchor="middle" fill="#60a5fa" font-size="12" font-weight="700" font-family="Poppins, sans-serif">11</text>
+              <rect x="69" y="82" width="42" height="38" fill="#ffffff" stroke="#94a3b8" />
+              <text x="90" y="108" text-anchor="middle" fill="#0f172a" font-size="18" font-weight="700" font-family="Poppins, sans-serif">3</text>
+              <rect x="111" y="82" width="42" height="38" fill="#ffffff" stroke="#94a3b8" />
+              <text x="132" y="108" text-anchor="middle" fill="#0f172a" font-size="18" font-weight="700" font-family="Poppins, sans-serif">8</text>
+            </svg>
+            <p>Kanan: <strong>7+9=16</strong>, <strong>3+8=11</strong>.<br />Bawah: <strong>7+3=10</strong>, <strong>9+8=17</strong>.</p>
+          </div>
+        </div>
+
+        <ul class="rule-pills">
+          <li><span>1–9</span> Hanya angka 1 sampai 9 (nol tidak boleh)</li>
+          <li><span class="bad">8+8</span> Tidak boleh ada angka kembar dalam satu rangkaian</li>
+          <li><span class="good">7+9</span> Contoh jumlah 16 untuk 2 kotak harus berbeda</li>
+        </ul>
+      </article>
+    </section>
+
+    <!-- ==================== LAYAR PERMAINAN ==================== -->
+    <section id="gameScreen" class="screen game-screen hidden" aria-label="Arena Permainan">
+      <header class="top-bar game-top-bar">
+        <button id="btnHome" class="icon-btn" type="button" title="Kembali ke Menu" aria-label="Kembali ke menu utama">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><polyline points="15 18 9 12 15 6"/></svg>
+        </button>
+        <div class="game-top-title">CROSS SUMS <span>MASTER</span></div>
+        <div class="icon-group">
+          <button id="btnGameHelp" class="icon-btn" type="button" title="Cara Bermain" aria-label="Cara bermain">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><path d="M9.09 9a3 3 0 0 1 5.83 1c0 2-3 3-3 3"/><line x1="12" y1="17" x2="12.01" y2="17"/></svg>
+          </button>
+          <button id="btnGameStats" class="icon-btn" type="button" title="Statistik" aria-label="Statistik">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M18 20V10"/><path d="M12 20V4"/><path d="M6 20v-6"/></svg>
+          </button>
+          <button id="btnGameSettings" class="icon-btn" type="button" title="Pengaturan" aria-label="Pengaturan">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 1 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 1 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 1 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9c.26.6.85 1 1.51 1H21a2 2 0 1 1 0 4h-.09c-.66 0-1.25.4-1.51 1z"/></svg>
+          </button>
+          <button id="btnPause" class="icon-btn" type="button" title="Jeda" aria-label="Jeda permainan">
+            <svg viewBox="0 0 24 24" fill="currentColor"><rect x="6" y="4" width="4" height="16" rx="1"/><rect x="14" y="4" width="4" height="16" rx="1"/></svg>
+          </button>
+        </div>
+      </header>
+
+      <!-- Bar Statistik HUD -->
+      <div class="hud-strip">
+        <div class="hud-item">
+          <span class="hud-label">Tingkat</span>
+          <span id="hudDiff" class="hud-value">Mudah</span>
+        </div>
+        <div class="hud-item">
+          <span class="hud-label">Waktu</span>
+          <span id="hudTimer" class="hud-value mono">00:00</span>
+        </div>
+        <div class="hud-item">
+          <span class="hud-label">Hint</span>
+          <span id="hudHints" class="hud-value mono">3/3</span>
+        </div>
+        <div class="hud-item">
+          <span class="hud-label">Periksa</span>
+          <span id="hudChecks" class="hud-value mono">3/3</span>
+        </div>
+        <div class="hud-item">
+          <span class="hud-label">Terisi</span>
+          <span id="hudProgress" class="hud-value mono">0%</span>
+        </div>
+        <div class="hud-item">
+          <span class="hud-label">Skor</span>
+          <span id="hudScore" class="hud-value mono">0</span>
+        </div>
+      </div>
+
+      <!-- Bar Bantuan di Atas Papan -->
+      <div class="helper-bar" aria-live="polite">
+        <div class="helper-chip helper-across">
+          <span class="helper-dir">→</span>
+          <div class="helper-text">
+            <strong id="helperAcrossTitle">Kanan: —</strong>
+            <span id="helperAcrossStatus" class="helper-status">Pilih kotak putih</span>
+          </div>
+        </div>
+        <div class="helper-chip helper-down">
+          <span class="helper-dir">↓</span>
+          <div class="helper-text">
+            <strong id="helperDownTitle">Bawah: —</strong>
+            <span id="helperDownStatus" class="helper-status">Pilih kotak putih</span>
+          </div>
+        </div>
+      </div>
+
+      <!-- Area Papan Kakuro -->
+      <div class="board-stage">
+        <div id="boardFrame" class="board-frame">
+          <div id="boardEl" class="board" role="grid" aria-label="Papan Kakuro"></div>
+        </div>
+
+        <!-- Overlay Pause menutupi papan -->
+        <div id="pauseOverlay" class="pause-overlay hidden" role="dialog" aria-modal="true" aria-label="Permainan Dijeda">
+          <div class="pause-card">
+            <div class="pause-icon">
+              <svg viewBox="0 0 24 24" fill="currentColor"><rect x="6" y="4" width="4" height="16" rx="1"/><rect x="14" y="4" width="4" height="16" rx="1"/></svg>
+            </div>
+            <h2>Permainan Dijeda</h2>
+            <p>Papan disembunyikan selama jeda. Timer berhenti sementara.</p>
+            <div class="pause-actions">
+              <button id="btnResume" class="btn btn-primary" type="button">LANJUTKAN</button>
+              <button id="btnRestartNew" class="btn btn-outline" type="button">SOAL BARU</button>
+              <button id="btnPauseHome" class="btn btn-ghost" type="button">MENU UTAMA</button>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Panel Kombinasi Angka -->
+      <div id="comboPanel" class="combo-panel" aria-live="polite">
+        <div class="combo-row">
+          <span class="combo-label">→ Kanan:</span>
+          <div id="comboAcross" class="combo-list"><span class="combo-empty">Pilih kotak putih</span></div>
+        </div>
+        <div class="combo-row">
+          <span class="combo-label">↓ Bawah:</span>
+          <div id="comboDown" class="combo-list"><span class="combo-empty">Pilih kotak putih</span></div>
+        </div>
+      </div>
+
+      <!-- Baris Tombol Aksi -->
+      <div class="action-bar">
+        <button id="btnUndo" class="action-btn" type="button" title="Undo (Ctrl+Z)">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><path d="M3 7v6h6"/><path d="M21 17a9 9 0 0 0-9-9 9 9 0 0 0-6 2.3L3 13"/></svg>
+          <span>Undo</span>
+        </button>
+        <button id="btnErase" class="action-btn" type="button" title="Hapus (Backspace)">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><path d="m7 21-4.3-4.3c-1-1-1-2.5 0-3.4l9.6-9.6c1-1 2.5-1 3.4 0l5.6 5.6c1 1 1 2.5 0 3.4L13 21"/><path d="M22 21H7"/><path d="m5 11 9 9"/></svg>
+          <span>Hapus</span>
+        </button>
+        <button id="btnNotes" class="action-btn" type="button" aria-pressed="false" title="Mode Catatan (N)">
+          <span class="notes-state-dot" aria-hidden="true"></span>
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><path d="M12 20h9"/><path d="M16.5 3.5a2.12 2.12 0 1 1 3 3L7 19l-4 1 1-4Z"/></svg>
+          <span>Catatan</span>
+        </button>
+        <button id="btnCheck" class="action-btn" type="button" title="Periksa Jawaban">
+          <span id="checkBadge" class="action-badge">3</span>
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><path d="M22 11.08V12a10 10 0 1 1-5.93-9.14"/><polyline points="22 4 12 14.01 9 11.01"/></svg>
+          <span>Periksa</span>
+        </button>
+        <button id="btnHint" class="action-btn" type="button" title="Petunjuk (H)">
+          <span id="hintBadge" class="action-badge">3</span>
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><path d="M15 14c.2-1 .7-1.7 1.5-2.5 1-.9 1.5-2.2 1.5-3.5A6 6 0 0 0 6 8c0 1 .2 2.2 1.5 3.5.7.7 1.3 1.5 1.5 2.5"/><path d="M9 18h6"/><path d="M10 22h4"/></svg>
+          <span>Hint</span>
+        </button>
+      </div>
+
+      <!-- Keypad 1-9 Besar Ramah Jempol -->
+      <div id="keypadEl" class="keypad" aria-label="Keypad Angka 1 sampai 9">
+        <button class="key-btn" type="button" data-num="1">1</button>
+        <button class="key-btn" type="button" data-num="2">2</button>
+        <button class="key-btn" type="button" data-num="3">3</button>
+        <button class="key-btn" type="button" data-num="4">4</button>
+        <button class="key-btn" type="button" data-num="5">5</button>
+        <button class="key-btn" type="button" data-num="6">6</button>
+        <button class="key-btn" type="button" data-num="7">7</button>
+        <button class="key-btn" type="button" data-num="8">8</button>
+        <button class="key-btn" type="button" data-num="9">9</button>
+        <button class="key-btn key-erase" type="button" data-action="erase" aria-label="Hapus angka">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 4H8l-7 8 7 8h13a2 2 0 0 0 2-2V6a2 2 0 0 0-2-2z"/><line x1="18" y1="9" x2="12" y2="15"/><line x1="12" y1="9" x2="18" y2="15"/></svg>
+        </button>
+      </div>
+    </section>
+  </div>
+
+  <!-- ==================== LOADING GENERATOR ==================== -->
+  <div id="loadingOverlay" class="modal-backdrop hidden" aria-live="assertive">
+    <div class="loading-card">
+      <div class="spinner"></div>
+      <h3>Membuat Soal Unik...</h3>
+      <p>Memastikan papan hanya memiliki tepat 1 jawaban valid.</p>
+    </div>
+  </div>
+
+  <!-- ==================== MODAL MENANG ==================== -->
+  <div id="winModal" class="modal-backdrop hidden" role="dialog" aria-modal="true" aria-label="Selamat Menang">
+    <div class="modal-card win-card">
+      <div class="win-trophy" aria-hidden="true">🏆</div>
+      <div id="winBestBadge" class="record-badge hidden">REKOR WAKTU BARU!</div>
+      <h2>Luar Biasa!</h2>
+      <p class="win-subtitle">Semua jumlah ke kanan dan ke bawah cocok sempurna.</p>
+
+      <div class="win-stats-grid">
+        <div class="win-stat">
+          <span>Tingkat</span>
+          <strong id="winDiff">Mudah</strong>
+        </div>
+        <div class="win-stat">
+          <span>Waktu</span>
+          <strong id="winTime" class="mono">00:00</strong>
+        </div>
+        <div class="win-stat highlight">
+          <span>Skor Akhir</span>
+          <strong id="winScore" class="mono">0</strong>
+        </div>
+        <div class="win-stat">
+          <span>Hint Dipakai</span>
+          <strong id="winHints" class="mono">0/3</strong>
+        </div>
+        <div class="win-stat">
+          <span>Periksa</span>
+          <strong id="winChecks" class="mono">0/3</strong>
+        </div>
+        <div class="win-stat">
+          <span>Kesalahan</span>
+          <strong id="winMistakes" class="mono">0</strong>
+        </div>
+      </div>
+
+      <div class="modal-actions-col">
+        <button id="btnPlayAgain" class="btn btn-primary" type="button">MAIN LAGI</button>
+        <button id="btnChangeDiff" class="btn btn-outline" type="button">GANTI TINGKAT</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ==================== MODAL CARA BERMAIN ==================== -->
+  <div id="helpModal" class="modal-backdrop hidden" role="dialog" aria-modal="true" aria-label="Panduan Cara Bermain">
+    <div class="modal-card modal-scroll">
+      <div class="modal-head">
+        <h2>Panduan Cara Bermain</h2>
+        <button id="btnCloseHelp" class="icon-btn" type="button" aria-label="Tutup">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>
+        </button>
+      </div>
+
+      <div class="help-section">
+        <h3>1. Membaca Kotak Hitam Petunjuk</h3>
+        <div class="help-svg-wrap">
+          <svg viewBox="0 0 260 112" class="help-svg" role="img" aria-label="Penjelasan diagonal kotak hitam">
+            <rect x="94" y="14" width="72" height="72" rx="6" fill="#0d1117" stroke="#475569" stroke-width="2" />
+            <line x1="94" y1="14" x2="166" y2="86" stroke="#94a3b8" stroke-width="2" />
+            <text x="148" y="42" text-anchor="middle" fill="#60a5fa" font-size="18" font-weight="800" font-family="Poppins, sans-serif">16</text>
+            <text x="112" y="72" text-anchor="middle" fill="#fbbf24" font-size="18" font-weight="800" font-family="Poppins, sans-serif">23</text>
+            <text x="214" y="34" text-anchor="middle" fill="#2563eb" font-size="11" font-weight="700" font-family="Poppins, sans-serif">Jumlah ke →</text>
+            <text x="214" y="49" text-anchor="middle" fill="currentColor" font-size="10" font-family="Poppins, sans-serif">kotak kanan</text>
+            <text x="46" y="64" text-anchor="middle" fill="#d97706" font-size="11" font-weight="700" font-family="Poppins, sans-serif">Jumlah ke ↓</text>
+            <text x="46" y="79" text-anchor="middle" fill="currentColor" font-size="10" font-family="Poppins, sans-serif">kotak bawah</text>
+          </svg>
+        </div>
+        <p>Garis diagonal membagi kotak hitam dari kiri atas ke kanan bawah. Angka di <strong>kanan atas</strong> adalah target jumlah kotak putih di sebelah kanannya, sedangkan angka di <strong>kiri bawah</strong> adalah target jumlah kotak putih di bawahnya.</p>
+      </div>
+
+      <div class="help-section">
+        <h3>2. Aturan Utama</h3>
+        <ul class="help-list">
+          <li>Isi setiap kotak putih hanya dengan angka <strong>1 sampai 9</strong> (angka 0 dilarang).</li>
+          <li>Dalam <strong>satu rangkaian jumlah</strong> (mendatar atau menurun), angka <strong>tidak boleh berulang</strong>. Contoh: jumlah <strong>16</strong> untuk 2 kotak harus <strong>7 + 9</strong>, bukan 8 + 8.</li>
+          <li>Angka yang kembar dalam satu rangkaian otomatis menyala <strong>merah</strong>.</li>
+          <li>Jika jumlah melebihi target, angka petunjuk hitam berubah <strong>merah</strong>. Saat rangkaian lengkap dan pas, rangkaian menyala <strong>hijau</strong> sesaat!</li>
+        </ul>
+      </div>
+
+      <div class="help-section">
+        <h3>3. Fitur Bantuan &amp; Pintasan Keyboard</h3>
+        <ul class="help-list">
+          <li><strong>Catatan (Pensil):</strong> tulis angka kandidat kecil di dalam kotak.</li>
+          <li><strong>Periksa (maks 3×):</strong> menandai angka salah berwarna merah dan menambah catatan kesalahan.</li>
+          <li><strong>Hint (maks 3×):</strong> mengisi 1 kotak dengan jawaban benar berwarna hijau terkunci.</li>
+          <li><strong>Panel Kombinasi:</strong> menampilkan kombinasi angka sah (bisa dimatikan di Pengaturan).</li>
+          <li><strong>Keyboard Laptop:</strong> angka 1–9, Panah untuk pindah kotak, Backspace/Delete untuk hapus, <strong>N</strong> catatan, <strong>Ctrl+Z</strong> undo, <strong>H</strong> hint, <strong>P</strong> jeda.</li>
+        </ul>
+      </div>
+    </div>
+  </div>
+
+  <!-- ==================== MODAL STATISTIK ==================== -->
+  <div id="statsModal" class="modal-backdrop hidden" role="dialog" aria-modal="true" aria-label="Statistik Permainan">
+    <div class="modal-card">
+      <div class="modal-head">
+        <h2>Statistik Permainan</h2>
+        <button id="btnCloseStats" class="icon-btn" type="button" aria-label="Tutup">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>
+        </button>
+      </div>
+
+      <div class="stats-summary-grid">
+        <div class="stat-box">
+          <strong id="statPlayed" class="mono">0</strong>
+          <span>Total Main</span>
+        </div>
+        <div class="stat-box">
+          <strong id="statWon" class="mono">0</strong>
+          <span>Total Menang</span>
+        </div>
+        <div class="stat-box">
+          <strong id="statRate" class="mono">0%</strong>
+          <span>Rasio Menang</span>
+        </div>
+      </div>
+
+      <div class="best-times-list">
+        <h3>Waktu Tercepat per Tingkat</h3>
+        <div class="best-row"><span>Mudah (6×6)</span><strong id="bestEasy" class="mono">—</strong></div>
+        <div class="best-row"><span>Sedang (8×8)</span><strong id="bestMedium" class="mono">—</strong></div>
+        <div class="best-row"><span>Sulit (10×10)</span><strong id="bestHard" class="mono">—</strong></div>
+        <div class="best-row"><span>Ahli (12×12)</span><strong id="bestExpert" class="mono">—</strong></div>
+      </div>
+
+      <button id="btnResetStats" class="btn btn-danger-outline" type="button">Reset Statistik</button>
+    </div>
+  </div>
+
+  <!-- ==================== MODAL PENGATURAN ==================== -->
+  <div id="settingsModal" class="modal-backdrop hidden" role="dialog" aria-modal="true" aria-label="Pengaturan">
+    <div class="modal-card">
+      <div class="modal-head">
+        <h2>Pengaturan</h2>
+        <button id="btnCloseSettings" class="icon-btn" type="button" aria-label="Tutup">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>
+        </button>
+      </div>
+
+      <div class="settings-list">
+        <label class="setting-row">
+          <div>
+            <strong>Mode Gelap</strong>
+            <span>Tampilan gelap nyaman di mata</span>
+          </div>
+          <input id="toggleTheme" type="checkbox" class="switch-input" />
+          <span class="switch-ui" aria-hidden="true"></span>
+        </label>
+
+        <label class="setting-row">
+          <div>
+            <strong>Efek Suara</strong>
+            <span>Audio klik, angka, peringatan, dan menang</span>
+          </div>
+          <input id="toggleSound" type="checkbox" class="switch-input" />
+          <span class="switch-ui" aria-hidden="true"></span>
+        </label>
+
+        <label class="setting-row">
+          <div>
+            <strong>Panel Kombinasi Angka</strong>
+            <span>Tampilkan daftar kombinasi sah untuk pemain pemula</span>
+          </div>
+          <input id="toggleCombos" type="checkbox" class="switch-input" />
+          <span class="switch-ui" aria-hidden="true"></span>
+        </label>
+      </div>
+    </div>
+  </div>
+
+  <!-- Notifikasi Toast -->
+  <div id="toastContainer" class="toast-container" aria-live="polite"></div>
+
+  <script src="script.js"></script>
+</body>
+</html>
